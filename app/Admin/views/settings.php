@@ -10,6 +10,7 @@
 defined('ABSPATH') or exit;
 
 use WPAffiliate\App\Helpers\Functions;
+use WPAffiliate\App\Helpers\Updater;
 
 $general   = $settings['general_settings'] ?? [];
 $affiliate = $settings['affiliate_settings'] ?? [];
@@ -291,6 +292,52 @@ $autoApprove = !empty($affiliate['general']['auto_approve_commission']);
             <td>
                 <input type="text" name="recaptcha_secret_key" id="recaptcha_secret_key" class="regular-text"
                        value="<?php echo esc_attr($affiliate['recaptcha']['secret_key'] ?? ''); ?>">
+            </td>
+        </tr>
+    </table>
+
+    <h2><?php esc_html_e('Actualizaciones', 'wp-affiliate'); ?></h2>
+
+    <table class="form-table" role="presentation">
+        <tr>
+            <th scope="row"><?php esc_html_e('Versión instalada', 'wp-affiliate'); ?></th>
+            <td>
+                <strong><?php echo esc_html(WPAFF_VERSION); ?></strong>
+                <p class="description">
+                    <?php
+                    printf(
+                        esc_html__('Las actualizaciones se descargan de %s.', 'wp-affiliate'),
+                        '<code>' . esc_html(Updater::REPOSITORY) . '</code>'
+                    );
+                    ?>
+                </p>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row"><label for="github_token"><?php esc_html_e('Token de GitHub', 'wp-affiliate'); ?></label></th>
+            <td>
+                <?php if (Updater::tokenIsConstant()) : ?>
+                    <p>
+                        <code><?php echo esc_html(Updater::maskedToken()); ?></code>
+                        <span class="wpaff-badge wpaff-badge--approved"><?php esc_html_e('Definido en wp-config.php', 'wp-affiliate'); ?></span>
+                    </p>
+                    <p class="description">
+                        <?php esc_html_e('Al estar en wp-config.php, este campo no se puede editar desde aquí.', 'wp-affiliate'); ?>
+                    </p>
+                <?php else : ?>
+                    <input type="text" name="github_token" id="github_token" class="regular-text" autocomplete="off"
+                           value="<?php echo esc_attr(Updater::maskedToken()); ?>">
+                    <p class="description">
+                        <?php esc_html_e('Obligatorio mientras el repositorio sea privado: sin token, WordPress no verá las actualizaciones. Usa un token de acceso personal con permiso de solo lectura sobre el repositorio.', 'wp-affiliate'); ?>
+                    </p>
+                <?php endif; ?>
+
+                <?php if (!Updater::getToken()) : ?>
+                    <div class="notice notice-warning inline">
+                        <p><?php esc_html_e('No hay ningún token configurado. Si el repositorio es privado, las actualizaciones automáticas no funcionarán.', 'wp-affiliate'); ?></p>
+                    </div>
+                <?php endif; ?>
             </td>
         </tr>
     </table>

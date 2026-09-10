@@ -81,6 +81,34 @@ class Updater
     }
 
     /**
+     * El token esta fijado en wp-config.php y no se puede editar desde el panel.
+     */
+    public static function tokenIsConstant()
+    {
+        return defined('WPAFF_GITHUB_TOKEN') && WPAFF_GITHUB_TOKEN;
+    }
+
+    /**
+     * Version enmascarada del token, para mostrarla sin exponerla.
+     */
+    public static function maskedToken()
+    {
+        $token = self::getToken();
+
+        if (empty($token)) {
+            return '';
+        }
+
+        $length = strlen($token);
+
+        if ($length <= 8) {
+            return str_repeat('*', $length);
+        }
+
+        return substr($token, 0, 4) . str_repeat('*', $length - 8) . substr($token, -4);
+    }
+
+    /**
      * Fuerza una comprobacion inmediata de actualizaciones.
      */
     public static function checkNow()

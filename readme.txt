@@ -4,7 +4,7 @@ Tags: woocommerce, affiliate, comisiones, cupones, marketing
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.3
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,6 +45,11 @@ mantenimiento desde 2025. Respecto al original:
 4. Revisa **WP Affiliate → Ajustes**, en particular la aprobación automática de comisiones.
 
 == Changelog ==
+
+= 0.1.1 =
+* El token de GitHub para las actualizaciones se puede configurar desde Ajustes, sin
+  tocar wp-config.php. Nueva sección «Actualizaciones» con la versión instalada y un
+  aviso si falta el token estando el repositorio privado.
 
 = 0.1.0 =
 * Primera versión de pruebas. Fork de Relay Affiliate 1.0.5.6 con panel de administración
