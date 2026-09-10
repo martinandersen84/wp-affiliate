@@ -1,0 +1,222 @@
+#wpaff-registration-form .wpaff-section {
+    border: 1px solid inherit;
+    border-radius: 5px;
+}
+
+#wpaff-registration-form p,
+input {
+    margin: 0 !important;
+}
+
+
+#wpaff-registration-form .wpaff-header-section {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid inherit;
+    padding: 0rem;
+}
+
+#wpaff-registration-form .wpaff-header-right {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+#wpaff-registration-form .wpaff-email-section p,
+#wpaff-registration-form .wpaff-email-section a {
+    padding: 0px !important;
+    margin: 0 !important;
+}
+
+#wpaff-registration-form .wpaff-personal-info-section div {
+    margin: 0 !important;
+}
+
+#wpaff-registration-form .wpaff-personal-info-section,
+#wpaff-registration-form .wpaff-personal--section,
+#wpaff-registration-form .wpaff-link-section,
+#wpaff-registration-form .wpaff-social-links-section,
+#wpaff-registration-form .wpaff-shipping-info-section {
+    border-radius: 10px;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#wpaff-registration-form .wpaff-each-section>div {
+    padding: 0rem 0 !important;
+}
+
+#wpaff-registration-form .wpaff-two-columns {
+    display: flex;
+    width: 100%;
+    gap: 1rem;
+}
+
+#wpaff-registration-form.hide {
+    display: none;
+}
+
+#wpaff-registration-form .wpaff-two-columns>div {
+    width: 50%;
+}
+
+
+#wpaff-registration-form .wpaff-save-button {
+    display: flex;
+    justify-content: end;
+}
+
+#wpaff-registration-form .wpaff-save-button button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    ;
+    gap: 20px;
+    width: 150px;
+}
+
+#wpaff-registration-form .wpaff-main-content {
+    margin: 1rem 0 !important;
+}
+
+#wpaff-registration-form .wpaff-text-danger {
+    color: red;
+    margin: 0 !important;
+}
+
+#wpaff-registration-form .wpaff-settings-tabcontent {
+    padding: 24px !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#wpaff-registration-form div span {
+    font-weight: 500;
+    font-size: medium;
+}
+
+#wpaff-registration-form .wpaff-field-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#wpaff-registration-form .wpaff-field-section label {
+    display: flex;
+    flex-direction: row;
+    justify-content: start;
+    gap: 10px;
+}
+
+
+#wpaff-registration-form label {
+    font-weight: 500;
+    font-size: 14px;
+}
+
+#wpaff-registration-form input,
+select {
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+}
+
+#wpaff-registration-form {
+    max-width: 100% !important;
+}
+
+#wpaff-registration-block {
+    max-width: 60%;
+    margin: auto;
+}
+
+@media screen and (max-width:640px) {
+
+    #wpaff-registration-block {
+        max-width: 90%;
+        margin: auto;
+    }
+
+    #wpaff-registration-form .wpaff-two-columns {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 1rem;
+    }
+
+    #wpaff-registration-form .wpaff-two-columns>div {
+        width: 100%;
+    }
+
+    #wpaff-registration-form .wpaff-save-button{
+        display: flex;
+        justify-content: center;
+    }
+}
+
+#wpaff-registration-block>#confirmation-block {
+    width: 100%;
+}
+
+#wpaff-registration-block #confirmation-block.hide {
+    display: none;
+}
+
+.wpaff-mandatory-field {
+    color: red;
+}
+
+
+.wpaff-loader {
+    width: 20px;
+    height: 20px;
+    border-radius: 100%;
+    position: relative;
+    animation: wpaffRotate 1s linear infinite
+}
+
+.wpaff-loader::before {
+    content: "";
+    box-sizing: border-box;
+    position: absolute;
+    inset: 0px;
+    border-radius: 100%;
+    border: 5px solid #FFF;
+    animation: wpaffPrixClipFix 2s linear infinite;
+}
+
+@keyframes wpaffRotate {
+    100% {
+        transform: rotate(360deg)
+    }
+}
+
+@keyframes wpaffPrixClipFix {
+    0% {
+        clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0)
+    }
+
+    25% {
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0)
+    }
+
+    50% {
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 100%)
+    }
+
+    75% {
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%)
+    }
+
+    100% {
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0)
+    }
+}

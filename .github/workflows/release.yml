@@ -1,0 +1,41 @@
+name: Release Plugin ZIP
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: Check plugin header matches tag
+        run: |
+          HEADER_VERSION=$(grep -oP '^\s*\*\s*Version:\s*\K[0-9.]+' wp-affiliate.php)
+          TAG_VERSION="${{ steps.version.outputs.VERSION }}"
+          TAG_VERSION="${TAG_VERSION#v}"
+          if [ "$HEADER_VERSION" != "$TAG_VERSION" ]; then
+            echo "La version del header ($HEADER_VERSION) no coincide con la etiqueta ($TAG_VERSION)"
+            exit 1
+          fi
+
+      - name: Create plugin ZIP
+        run: |
+          mkdir wp-affiliate
+          rsync -a --exclude='.git' --exclude='.github' --exclude='wp-affiliate' ./ wp-affiliate/
+          zip -r wp-affiliate-${{ steps.version.outputs.VERSION }}.zip wp-affiliate/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: wp-affiliate-${{ steps.version.outputs.VERSION }}.zip
+          generate_release_notes: true

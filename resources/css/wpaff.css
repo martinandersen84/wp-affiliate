@@ -1,0 +1,1485 @@
+:root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+    --radius: 0.5rem
+}
+
+*, :after, :before {
+    --tw-border-spacing-x: 0;
+    --tw-border-spacing-y: 0;
+    --tw-translate-x: 0;
+    --tw-translate-y: 0;
+    --tw-rotate: 0;
+    --tw-skew-x: 0;
+    --tw-skew-y: 0;
+    --tw-scale-x: 1;
+    --tw-scale-y: 1;
+    --tw-pan-x: ;
+    --tw-pan-y: ;
+    --tw-pinch-zoom: ;
+    --tw-scroll-snap-strictness: proximity;
+    --tw-gradient-from-position: ;
+    --tw-gradient-via-position: ;
+    --tw-gradient-to-position: ;
+    --tw-ordinal: ;
+    --tw-slashed-zero: ;
+    --tw-numeric-figure: ;
+    --tw-numeric-spacing: ;
+    --tw-numeric-fraction: ;
+    --tw-ring-inset: ;
+    --tw-ring-offset-width: 0px;
+    --tw-ring-offset-color: #fff;
+    --tw-ring-color: rgba(59, 130, 246, .5);
+    --tw-ring-offset-shadow: 0 0 #0000;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-shadow: 0 0 #0000;
+    --tw-shadow-colored: 0 0 #0000;
+    --tw-blur: ;
+    --tw-brightness: ;
+    --tw-contrast: ;
+    --tw-grayscale: ;
+    --tw-hue-rotate: ;
+    --tw-invert: ;
+    --tw-saturate: ;
+    --tw-sepia: ;
+    --tw-drop-shadow: ;
+    --tw-backdrop-blur: ;
+    --tw-backdrop-brightness: ;
+    --tw-backdrop-contrast: ;
+    --tw-backdrop-grayscale: ;
+    --tw-backdrop-hue-rotate: ;
+    --tw-backdrop-invert: ;
+    --tw-backdrop-opacity: ;
+    --tw-backdrop-saturate: ;
+    --tw-backdrop-sepia:
+}
+
+::backdrop {
+    --tw-border-spacing-x: 0;
+    --tw-border-spacing-y: 0;
+    --tw-translate-x: 0;
+    --tw-translate-y: 0;
+    --tw-rotate: 0;
+    --tw-skew-x: 0;
+    --tw-skew-y: 0;
+    --tw-scale-x: 1;
+    --tw-scale-y: 1;
+    --tw-pan-x: ;
+    --tw-pan-y: ;
+    --tw-pinch-zoom: ;
+    --tw-scroll-snap-strictness: proximity;
+    --tw-gradient-from-position: ;
+    --tw-gradient-via-position: ;
+    --tw-gradient-to-position: ;
+    --tw-ordinal: ;
+    --tw-slashed-zero: ;
+    --tw-numeric-figure: ;
+    --tw-numeric-spacing: ;
+    --tw-numeric-fraction: ;
+    --tw-ring-inset: ;
+    --tw-ring-offset-width: 0px;
+    --tw-ring-offset-color: #fff;
+    --tw-ring-color: rgba(59, 130, 246, .5);
+    --tw-ring-offset-shadow: 0 0 #0000;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-shadow: 0 0 #0000;
+    --tw-shadow-colored: 0 0 #0000;
+    --tw-blur: ;
+    --tw-brightness: ;
+    --tw-contrast: ;
+    --tw-grayscale: ;
+    --tw-hue-rotate: ;
+    --tw-invert: ;
+    --tw-saturate: ;
+    --tw-sepia: ;
+    --tw-drop-shadow: ;
+    --tw-backdrop-blur: ;
+    --tw-backdrop-brightness: ;
+    --tw-backdrop-contrast: ;
+    --tw-backdrop-grayscale: ;
+    --tw-backdrop-hue-rotate: ;
+    --tw-backdrop-invert: ;
+    --tw-backdrop-opacity: ;
+    --tw-backdrop-saturate: ;
+    --tw-backdrop-sepia:
+}
+
+.wpaff-section-1 {
+    border-radius: .5rem;
+    --tw-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+.wpaff-section-1 .wpaff-header-section {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 1.5rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    padding-top: 1.5rem
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main {
+    align-items: center;
+    display: flex;
+    flex-direction: row;
+    gap: 1.5rem;
+    width: 100%
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-header-rightside {
+    display: flex;
+    flex-basis: 0.25rem;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    gap: .75rem
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-header-rightside .wpaff-code {
+    align-items: flex-end;
+    display: flex !important;
+    gap: .25rem;
+    width: 100%
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-header-rightside .wpaff-code #wpaff-referral-link-copy {
+    cursor: pointer
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-header-rightside .wpaff-code p {
+    overflow-wrap: break-word;
+    width: 100%
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-header-rightside .wpaff-code span {
+    width: 20%
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-header-rightside .wpaff-code span i {
+    height: 2.5rem;
+    white-space: nowrap;
+    width: 2.5rem
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-image {
+    border-radius: .5rem;
+    height: 60px;
+    width: 60px
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-email-currency-section {
+    display: flex;
+    gap: 6rem;
+    justify-content: space-between
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-email-currency-section a, .wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-email-currency-section p {
+    margin: 0 !important;
+    padding: 0 !important
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-email-currency-section p {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.75rem
+}
+
+.wpaff-section-1 .wpaff-header-section .wpaff-header-right-main .wpaff-email-currency-section a {
+    font-size: .875rem;
+    line-height: 1.25rem
+}
+
+.wpaff-section-1 .wpaff-header-section .currencies-list select {
+    height: 2rem;
+    padding-bottom: 0 !important;
+    padding-top: 0 !important;
+    width: 9rem !important
+}
+
+.wpaff-section-1 .wpaff-tabs-section {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    list-style-type: none;
+    padding-bottom: 1.5rem !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-top: 1.5rem !important;
+    width: 100%
+}
+
+.wpaff-section-1 .wpaff-tabs-section, .wpaff-section-1 .wpaff-tabs-section a {
+    margin: 0 !important
+}
+
+.wpaff-section-1 .wpaff-tabs-section a {
+    align-items: center;
+    display: flex;
+    font-size: 16px;
+    gap: .75rem;
+    padding-bottom: .375rem !important;
+    padding-left: .5rem !important;
+    padding-right: .5rem !important;
+    padding-top: .375rem !important;
+    text-decoration-line: none !important;
+    width: auto
+}
+
+.wpaff-section-1 .wpaff-tabs-section a span {
+    font-size: 16px;
+    text-decoration-line: none
+}
+
+.wpaff-section-1 .wpaff-tabs-section a:active {
+    border-radius: .5rem;
+    text-decoration-line: none;
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+.wpaff-section-1 .wpaff-tabs-section a:focus {
+    text-decoration-line: none
+}
+
+.wpaff-section-1 .wpaff-tabs-section a i {
+    border-radius: .375rem;
+    --tw-bg-opacity: 1;
+    background-color: rgb(241 245 249/var(--tw-bg-opacity));
+    padding: .25rem
+}
+
+.wpaff-settings-tabs-section {
+    margin: 0 !important;
+    padding: 0 !important
+}
+
+.wpaff-settings-tabs {
+    align-items: center;
+    display: flex;
+    flex-direction: row;
+    gap: 2rem;
+    justify-content: start;
+    list-style: none;
+    margin: 0 !important;
+    padding: 10px !important
+}
+
+.wpaff-link-section, .wpaff-personal-info-section, .wpaff-shipping-info-section, .wpaff-social-links-section {
+    border-radius: 5px;
+    margin: 2rem 0;
+    padding: 1rem
+}
+
+.wpaff-name-section {
+    display: flex;
+    flex-direction: row
+}
+
+.wpaff-email-section, .wpaff-first-name, .wpaff-last-name, .wpaff-phone-section {
+    display: flex;
+    flex-direction: column
+}
+
+.wpaff-save-button {
+    display: flex;
+    justify-content: end
+}
+
+.wpaff-section-commissions .commissions-header {
+    align-items: center;
+    border-radius: .5rem;
+    border-width: 1px;
+    display: flex;
+    gap: 1.5rem;
+    justify-content: space-between;
+    --tw-bg-opacity: 1;
+    background-color: rgb(255 255 255/var(--tw-bg-opacity));
+    padding: 1.25rem;
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow 0 0 #0000), var(--tw-shadow)
+}
+
+.wpaff-section-commissions .commissions-header .commissions-main-header {
+    align-items: center;
+    display: flex;
+    gap: 1rem
+}
+
+.wpaff-section-commissions .commissions-header .commissions-main-header h3 {
+    font-size: 16px !important;
+    font-weight: 700;
+    margin: 0 !important
+}
+
+.wpaff-section-commissions .commissions-header .commissions-main-header i {
+    border-radius: 1.5rem;
+    border-width: 1px;
+    --tw-bg-opacity: 1;
+    background-color: rgb(241 245 249/var(--tw-bg-opacity));
+    padding: .75rem
+}
+
+.wpaff-section-commissions .commissions-header .commissions-search button {
+    border-radius: .25rem;
+    font-weight: 700;
+    padding-bottom: .5rem;
+    padding-left: .75rem;
+    padding-right: .75rem;
+    padding-top: .5rem
+}
+
+.wpaff-section-commissions .commissions-header .commissions-search input {
+    border-radius: .375rem;
+    padding-bottom: .5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: .5rem;
+    width: 60%
+}
+
+.wpaff-section-commissions .commissions-table {
+    font-size: .875rem;
+    line-height: 1.25rem;
+    margin-top: 1.25rem !important;
+    text-align: left;
+    width: 100%;
+    --tw-text-opacity: 1;
+    color: rgb(107 114 128/var(--tw-text-opacity))
+}
+
+.wpaff-section-commissions .commissions-table:where([dir=rtl],[dir=rtl] *) {
+    text-align: right
+}
+
+@media (prefers-color-scheme: dark) {
+    .wpaff-section-commissions .commissions-table {
+        --tw-text-opacity: 1;
+        color: rgb(156 163 175/var(--tw-text-opacity))
+    }
+}
+
+.wpaff-section-commissions .commissions-table thead {
+    font-size: .75rem;
+    line-height: 1rem;
+    text-transform: uppercase;
+    --tw-text-opacity: 1;
+    color: rgb(0 0 0/var(--tw-text-opacity))
+}
+
+.wpaff-section-commissions .commissions-table thead tr {
+    width: 100%
+}
+
+.wpaff-section-commissions .commissions-table thead tr th {
+    padding-bottom: 1rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-top: 1rem;
+    width: 25%
+}
+
+.wpaff-section-commissions .commissions-table tbody {
+    --tw-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+.wpaff-section-commissions .commissions-table tbody div {
+    border-bottom-width: 1px
+}
+
+.wpaff-section-commissions .commissions-table tbody tr {
+    border-bottom-width: 1px;
+    border-style: solid;
+    width: 100%;
+    --tw-border-opacity: 1;
+    border-color: rgb(0 0 0/var(--tw-border-opacity))
+}
+
+.wpaff-section-commissions .commissions-table tbody tr td {
+    padding-bottom: 1.75rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-top: 1.75rem;
+    width: 25%;
+    --tw-text-opacity: 1;
+    color: rgb(0 0 0/var(--tw-text-opacity))
+}
+
+.wpaff-section-commissions .commissions-table tbody tr .customer-name, .wpaff-section-commissions .commissions-table tbody tr td {
+    font-size: .875rem;
+    line-height: 1.25rem
+}
+
+.wpaff-section-commissions .commissions-table tbody tr .customer-name {
+    font-weight: 600
+}
+
+.wpaff-section-commissions .pagination {
+    display: flex;
+    flex-direction: row;
+    gap: .5rem;
+    justify-content: flex-end;
+    list-style-type: none
+}
+
+.wpaff-section-commissions .wpaff-no-commissions {
+    align-items: center;
+    border-radius: .5rem;
+    border-width: 1px;
+    margin-top: 1.25rem !important;
+    --tw-bg-opacity: 1;
+    background-color: rgb(255 255 255/var(--tw-bg-opacity));
+    padding: 1rem;
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+.wpaff-section-commissions .wpaff-no-commissions h5 {
+    margin: 0 !important
+}
+
+.wpaff-section-commissions .wpaff-no-commissions p {
+    font-size: 16px !important
+}
+
+.wpaff-section-orders {
+    border-width: 4px;
+    overflow-x: auto;
+    padding-bottom: 2rem;
+    padding-top: 2rem;
+    position: relative
+}
+
+:is(.wpaff-section-orders,) .sales-header {
+    display: flex
+}
+
+:is(.wpaff-section-orders,) .sales-header {
+    align-items: center
+}
+
+:is(.wpaff-section-orders,) .sales-header {
+    justify-content: space-between
+}
+
+:is(.wpaff-section-orders,) .sales-header {
+    gap: 1.5rem
+}
+
+:is(.wpaff-section-orders,) .sales-header {
+    border-radius: .5rem
+}
+
+:is(.wpaff-section-orders,) .sales-header {
+    border-width: 1px
+}
+
+:is(.wpaff-section-orders,) .sales-header {
+    --tw-bg-opacity: 1;
+    background-color: rgb(255 255 255/var(--tw-bg-opacity))
+}
+
+:is(.wpaff-section-orders,) .sales-header {
+    padding: 1.25rem
+}
+
+:is(.wpaff-section-orders,) .sales-header {
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-main-header {
+    display: flex
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-main-header {
+    align-items: center
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-main-header {
+    gap: 1rem
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-main-header h3 {
+    margin: 0 !important
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-main-header h3 {
+    font-size: 16px !important
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-main-header h3 {
+    font-weight: 700
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-main-header i {
+    border-radius: 1.5rem
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-main-header i {
+    border-width: 1px
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-main-header i {
+    --tw-bg-opacity: 1;
+    background-color: rgb(241 245 249/var(--tw-bg-opacity))
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-main-header i {
+    padding: .75rem
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-search button {
+    border-radius: .25rem
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-search button {
+    padding-bottom: .5rem;
+    padding-top: .5rem
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-search button {
+    padding-left: .75rem;
+    padding-right: .75rem
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-search button {
+    font-weight: 700
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-search input {
+    width: 60%
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-search input {
+    border-radius: .375rem
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-search input {
+    padding-left: 1rem;
+    padding-right: 1rem
+}
+
+:is(.wpaff-section-orders,) .sales-header .sales-search input {
+    padding-bottom: .5rem;
+    padding-top: .5rem
+}
+
+:is(.wpaff-section-orders,) .sales-table {
+    margin-top: 1.25rem !important
+}
+
+:is(.wpaff-section-orders,) .sales-table {
+    width: 100%
+}
+
+:is(.wpaff-section-orders,) .sales-table {
+    text-align: left
+}
+
+:is(.wpaff-section-orders,) .sales-table {
+    font-size: .875rem;
+    line-height: 1.25rem
+}
+
+:is(.wpaff-section-orders,) .sales-table {
+    --tw-text-opacity: 1;
+    color: rgb(107 114 128/var(--tw-text-opacity))
+}
+
+:is(.wpaff-section-orders,) .sales-table:where([dir=rtl],[dir=rtl] *) {
+    text-align: right
+}
+
+@media (prefers-color-scheme: dark) {
+    :is(.wpaff-section-orders,) .sales-table {
+        --tw-text-opacity: 1;
+        color: rgb(156 163 175/var(--tw-text-opacity))
+    }
+}
+
+:is(.wpaff-section-orders,) .sales-table thead {
+    font-size: .75rem;
+    line-height: 1rem
+}
+
+:is(.wpaff-section-orders,) .sales-table thead {
+    text-transform: uppercase
+}
+
+:is(.wpaff-section-orders,) .sales-table thead {
+    --tw-text-opacity: 1;
+    color: rgb(0 0 0/var(--tw-text-opacity))
+}
+
+:is(.wpaff-section-orders,) .sales-table thead tr {
+    width: 100%
+}
+
+:is(.wpaff-section-orders,) .sales-table thead tr th {
+    width: 25%
+}
+
+:is(.wpaff-section-orders,) .sales-table thead tr th {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem
+}
+
+:is(.wpaff-section-orders,) .sales-table thead tr th {
+    padding-bottom: 1rem;
+    padding-top: 1rem
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody {
+    --tw-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody div {
+    border-bottom-width: 1px
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody tr {
+    width: 100%
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody tr {
+    border-bottom-width: 1px
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody tr {
+    border-style: solid
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody tr {
+    --tw-border-opacity: 1;
+    border-color: rgb(0 0 0/var(--tw-border-opacity))
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody tr td {
+    width: 25%
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody tr td {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody tr td {
+    padding-bottom: 1.75rem;
+    padding-top: 1.75rem
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody tr td {
+    font-size: .875rem;
+    line-height: 1.25rem
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody tr td {
+    --tw-text-opacity: 1;
+    color: rgb(0 0 0/var(--tw-text-opacity))
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody tr .customer-name {
+    font-size: .875rem;
+    line-height: 1.25rem
+}
+
+:is(.wpaff-section-orders,) .sales-table tbody tr .customer-name {
+    font-weight: 600
+}
+
+:is(.wpaff-section-orders,) .pagination {
+    display: flex
+}
+
+:is(.wpaff-section-orders,) .pagination {
+    list-style-type: none
+}
+
+:is(.wpaff-section-orders,) .pagination {
+    flex-direction: row
+}
+
+:is(.wpaff-section-orders,) .pagination {
+    justify-content: flex-end
+}
+
+:is(.wpaff-section-orders,) .pagination {
+    gap: .5rem
+}
+
+:is(.wpaff-section-orders,) .wpaff-no-sales {
+    margin-top: 1.25rem !important
+}
+
+:is(.wpaff-section-orders,) .wpaff-no-sales {
+    align-items: center
+}
+
+:is(.wpaff-section-orders,) .wpaff-no-sales {
+    border-radius: .5rem
+}
+
+:is(.wpaff-section-orders,) .wpaff-no-sales {
+    border-width: 1px
+}
+
+:is(.wpaff-section-orders,) .wpaff-no-sales {
+    --tw-bg-opacity: 1;
+    background-color: rgb(255 255 255/var(--tw-bg-opacity))
+}
+
+:is(.wpaff-section-orders,) .wpaff-no-sales {
+    padding: 1rem
+}
+
+:is(.wpaff-section-orders,) .wpaff-no-sales {
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+:is(.wpaff-section-orders,) .wpaff-no-sales h5 {
+    margin: 0 !important
+}
+
+:is(.wpaff-section-orders,) .wpaff-no-sales p {
+    font-size: 16px !important
+}
+
+.affiliate-overview {
+    display: flex;
+    flex-direction: row;
+    gap: .75rem;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    margin-top: 1.25rem;
+    width: 100%
+}
+
+.affiliate-overview h4 {
+    font-weight: 700
+}
+
+.affiliate-overview h3, .affiliate-overview h4 {
+    margin: 0 !important
+}
+
+.affiliate-overview h3 {
+    font-size: 16px !important;
+    font-weight: 700
+}
+
+.affiliate-overview p {
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    margin: 0
+}
+
+.affiliate-overview .overview-card {
+    gap: 1.25rem;
+    width: 33.333333%
+}
+
+.affiliate-coupon, .affiliate-overview .overview-card {
+    border-radius: .5rem;
+    border-width: 1px;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+.affiliate-coupon {
+    gap: 1.5rem
+}
+
+.affiliate-coupon h4 {
+    font-weight: 700
+}
+
+.affiliate-coupon h3, .affiliate-coupon h4 {
+    margin: 0 !important
+}
+
+.affiliate-coupon h3 {
+    font-size: 16px !important;
+    font-weight: 700
+}
+
+.affiliate-coupon .coupon-header {
+    align-items: center;
+    display: flex;
+    gap: 1rem
+}
+
+.affiliate-coupon .coupon-header i {
+    border-radius: 1.5rem;
+    border-width: 1px;
+    --tw-bg-opacity: 1;
+    background-color: rgb(241 245 249/var(--tw-bg-opacity));
+    padding: .5rem
+}
+
+.affiliate-coupon .coupon-header .coupon-icon {
+    border-radius: .25rem;
+    border-width: 1px;
+    fill: #eef2ff
+}
+
+.affiliate-coupon .coupon-codes {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem
+}
+
+.affiliate-coupon .coupon-codes .wpaff-coupon {
+    align-items: center;
+    border-color: hsl(var(--primary));
+    border-radius: .5rem;
+    border-style: dashed;
+    border-width: 2px;
+    display: flex;
+    font-size: 16px;
+    gap: .25rem;
+    justify-content: space-between;
+    padding-bottom: .25rem;
+    padding-left: .875rem;
+    padding-right: .875rem;
+    padding-top: .25rem
+}
+
+.affiliate-coupon .coupon-codes .wpaff-coupon i {
+    cursor: pointer
+}
+
+.wpaff-affiliate-program {
+    border-radius: .5rem;
+    border-width: 1px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+.wpaff-affiliate-program h4 {
+    font-weight: 700;
+    margin: 0 !important
+}
+
+.wpaff-affiliate-program h3 {
+    font-size: 16px !important;
+    font-weight: 700;
+    margin: 0 !important
+}
+
+.wpaff-section-commissions, .wpaff-section-orders, .wpaff-section-payouts {
+    border-width: 4px;
+    overflow-x: auto;
+    padding-bottom: 2rem;
+    padding-top: 2rem;
+    position: relative
+}
+
+.wpaff-section-commissions .payouts-header, .wpaff-section-orders .payouts-header, .wpaff-section-payouts .payouts-header {
+    align-items: center;
+    border-radius: .5rem;
+    border-width: 1px;
+    display: flex;
+    gap: 1.5rem;
+    justify-content: space-between;
+    --tw-bg-opacity: 1;
+    background-color: rgb(255 255 255/var(--tw-bg-opacity));
+    padding: 1.25rem;
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+.wpaff-section-commissions .payouts-header .payouts-main-header, .wpaff-section-orders .payouts-header .payouts-main-header, .wpaff-section-payouts .payouts-header .payouts-main-header {
+    align-items: center;
+    display: flex;
+    gap: 1rem
+}
+
+.wpaff-section-commissions .payouts-header .payouts-main-header h3, .wpaff-section-orders .payouts-header .payouts-main-header h3, .wpaff-section-payouts .payouts-header .payouts-main-header h3 {
+    font-size: 16px !important;
+    font-weight: 700;
+    margin: 0 !important
+}
+
+.wpaff-section-commissions .payouts-header .payouts-main-header i, .wpaff-section-orders .payouts-header .payouts-main-header i, .wpaff-section-payouts .payouts-header .payouts-main-header i {
+    border-radius: 1.5rem;
+    border-width: 1px;
+    --tw-bg-opacity: 1;
+    background-color: rgb(241 245 249/var(--tw-bg-opacity));
+    padding: .75rem
+}
+
+.wpaff-section-commissions .payouts-header .payouts-search button, .wpaff-section-orders .payouts-header .payouts-search button, .wpaff-section-payouts .payouts-header .payouts-search button {
+    border-radius: .25rem;
+    font-weight: 700;
+    padding-bottom: .5rem;
+    padding-left: .75rem;
+    padding-right: .75rem;
+    padding-top: .5rem
+}
+
+.wpaff-section-commissions .payouts-header .payouts-search input, .wpaff-section-orders .payouts-header .payouts-search input, .wpaff-section-payouts .payouts-header .payouts-search input {
+    border-radius: .375rem;
+    padding-bottom: .5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: .5rem;
+    width: 60%
+}
+
+.wpaff-section-commissions .payouts-table, .wpaff-section-orders .payouts-table, .wpaff-section-payouts .payouts-table {
+    font-size: .875rem;
+    line-height: 1.25rem;
+    margin-top: 1.25rem !important;
+    text-align: left;
+    width: 100%;
+    --tw-text-opacity: 1;
+    color: rgb(107 114 128/var(--tw-text-opacity))
+}
+
+.wpaff-section-commissions .payouts-table:where([dir=rtl],[dir=rtl] *), .wpaff-section-orders .payouts-table:where([dir=rtl],[dir=rtl] *), .wpaff-section-payouts .payouts-table:where([dir=rtl],[dir=rtl] *) {
+    text-align: right
+}
+
+@media (prefers-color-scheme: dark) {
+    .wpaff-section-commissions .payouts-table, .wpaff-section-orders .payouts-table, .wpaff-section-payouts .payouts-table {
+        --tw-text-opacity: 1;
+        color: rgb(156 163 175/var(--tw-text-opacity))
+    }
+}
+
+.wpaff-section-commissions .payouts-table thead, .wpaff-section-orders .payouts-table thead, .wpaff-section-payouts .payouts-table thead {
+    font-size: .75rem;
+    line-height: 1rem;
+    text-transform: uppercase;
+    --tw-text-opacity: 1;
+    color: rgb(0 0 0/var(--tw-text-opacity))
+}
+
+.wpaff-section-commissions .payouts-table thead tr, .wpaff-section-orders .payouts-table thead tr, .wpaff-section-payouts .payouts-table thead tr {
+    width: 100%
+}
+
+.wpaff-section-commissions .payouts-table thead tr th, .wpaff-section-orders .payouts-table thead tr th, .wpaff-section-payouts .payouts-table thead tr th {
+    padding-bottom: 1rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-top: 1rem;
+    width: 25%
+}
+
+.wpaff-section-commissions .payouts-table tbody, .wpaff-section-orders .payouts-table tbody, .wpaff-section-payouts .payouts-table tbody {
+    --tw-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+.wpaff-section-commissions .payouts-table tbody div, .wpaff-section-orders .payouts-table tbody div, .wpaff-section-payouts .payouts-table tbody div {
+    border-bottom-width: 1px
+}
+
+.wpaff-section-commissions .payouts-table tbody tr, .wpaff-section-orders .payouts-table tbody tr, .wpaff-section-payouts .payouts-table tbody tr {
+    border-bottom-width: 1px;
+    border-style: solid;
+    width: 100%;
+    --tw-border-opacity: 1;
+    border-color: rgb(0 0 0/var(--tw-border-opacity))
+}
+
+.wpaff-section-commissions .payouts-table tbody tr td, .wpaff-section-orders .payouts-table tbody tr td, .wpaff-section-payouts .payouts-table tbody tr td {
+    font-size: .875rem;
+    line-height: 1.25rem;
+    padding-bottom: 1.75rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    padding-top: 1.75rem;
+    width: 25%;
+    --tw-text-opacity: 1;
+    color: rgb(0 0 0/var(--tw-text-opacity))
+}
+
+.wpaff-section-commissions .payouts-table tbody tr .customer-name, .wpaff-section-orders .payouts-table tbody tr .customer-name, .wpaff-section-payouts .payouts-table tbody tr .customer-name {
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.25rem
+}
+
+.wpaff-section-commissions .pagination, .wpaff-section-orders .pagination, .wpaff-section-payouts .pagination {
+    display: flex;
+    flex-direction: row;
+    gap: .5rem;
+    justify-content: flex-end;
+    list-style-type: none
+}
+
+.wpaff-section-commissions .wpaff-no-payouts, .wpaff-section-orders .wpaff-no-payouts, .wpaff-section-payouts .wpaff-no-payouts {
+    align-items: center;
+    border-radius: .5rem;
+    border-width: 1px;
+    margin-top: 1.25rem !important;
+    --tw-bg-opacity: 1;
+    background-color: rgb(255 255 255/var(--tw-bg-opacity));
+    padding: 1rem;
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+}
+
+.wpaff-section-commissions .wpaff-no-payouts h5, .wpaff-section-orders .wpaff-no-payouts h5, .wpaff-section-payouts .wpaff-no-payouts h5 {
+    margin: 0 !important
+}
+
+.wpaff-section-commissions .wpaff-no-payouts p, .wpaff-section-orders .wpaff-no-payouts p, .wpaff-section-payouts .wpaff-no-payouts p {
+    font-size: 16px !important
+}
+
+.pagination {
+    display: flex;
+    justify-content: flex-end
+}
+
+.pagination li {
+    list-style-type: none;
+    padding-bottom: .5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: .5rem
+}
+
+.pagination li a {
+    padding: 0 !important;
+    text-decoration-line: none
+}
+
+.pagination li a i {
+    height: .625rem;
+    width: .625rem
+}
+
+.pagination li.active {
+    --tw-bg-opacity: 1;
+    background-color: rgb(0 0 0/var(--tw-bg-opacity))
+}
+
+.pagination li.active a {
+    --tw-text-opacity: 1;
+    color: rgb(255 255 255/var(--tw-text-opacity))
+}
+
+.pagination li:hover {
+    --tw-bg-opacity: 1;
+    background-color: rgb(209 213 219/var(--tw-bg-opacity))
+}
+
+.pagination li:hover a {
+    --tw-text-opacity: 1;
+    color: rgb(0 0 0/var(--tw-text-opacity))
+}
+
+.wpaff-main-settings #wpaff-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem
+}
+
+.wpaff-main-settings #wpaff-settings .wpaff-mandatory-field {
+    color: red
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-row-wrap, .wpaff-main-settings #wpaff-settings h6 {
+    margin: 0 !important
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-row-wrap {
+    display: flex;
+    gap: 3rem;
+    justify-content: space-between;
+    width: 100%
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-row-wrap div {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin: 0 !important;
+    width: 50%
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-row-wrap div p {
+    font-size: .875rem !important;
+    font-weight: 500;
+    height: 1rem;
+    line-height: 1.25rem !important;
+    margin: 0 !important;
+    overflow: hidden;
+    padding: 0 !important
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-row-wrap div label {
+    font-size: 15px;
+    font-weight: 600
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-row-wrap div input {
+    border-radius: .375rem;
+    border-width: 1px;
+    font-size: 15px;
+    padding-bottom: .75rem;
+    padding-left: .75rem;
+    padding-right: .75rem;
+    padding-top: .75rem
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-single-row {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-single-row label {
+    font-size: 15px;
+    font-weight: 600
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-single-row input {
+    border-radius: .375rem;
+    border-width: 1px;
+    font-size: 15px;
+    padding-bottom: .75rem;
+    padding-left: .75rem;
+    padding-right: .75rem;
+    padding-top: .75rem
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-single-row p {
+    font-size: .875rem !important;
+    font-weight: 500;
+    height: 1rem;
+    line-height: 1.25rem !important;
+    margin: 0 !important;
+    overflow: hidden;
+    padding: 0 !important
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form p {
+    color: red
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-settings-tabcontents {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    margin-bottom: 2.5rem;
+    margin-top: 2.5rem;
+    padding: 0
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-settings-tabcontents .wpaff-link-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1) !important;
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color) !important;
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow) !important
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-settings-tabcontents .wpaff-link-sections .setting-section-header {
+    align-items: center;
+    display: flex;
+    gap: 1rem
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-settings-tabcontents .wpaff-link-sections .setting-section-header span {
+    font-size: 16px !important;
+    font-weight: 700
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-settings-tabcontents .wpaff-link-sections .setting-section-header i {
+    border-radius: 1.5rem;
+    border-width: 1px;
+    --tw-bg-opacity: 1;
+    background-color: rgb(241 245 249/var(--tw-bg-opacity));
+    padding: .75rem
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-settings-tabcontents .wpaff-link-sections .settings-wpaff-url {
+    display: flex;
+    width: 100%
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-settings-tabcontents .wpaff-link-sections .settings-wpaff-url .url {
+    border-end-end-radius: 0;
+    border-end-start-radius: .375rem;
+    border-start-end-radius: 0;
+    border-start-start-radius: .375rem;
+    border-style: solid;
+    border-width: 1px;
+    width: 70% !important;
+    --tw-border-opacity: 1;
+    border-color: rgb(0 0 0/var(--tw-border-opacity));
+    font-size: 15px;
+    padding: .5rem
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-settings-tabcontents .wpaff-link-sections .settings-wpaff-url input {
+    border-end-end-radius: .375rem;
+    border-end-start-radius: 0;
+    border-start-end-radius: .375rem;
+    border-start-start-radius: 0;
+    border-style: solid;
+    border-width: 1px;
+    width: 30% !important;
+    --tw-border-opacity: 1;
+    border-color: rgb(0 0 0/var(--tw-border-opacity));
+    font-size: 15px;
+    padding: .5rem
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-personal-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0 !important;
+    padding: 1.5rem;
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1) !important;
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color) !important;
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow) !important
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-personal-info-section .personal-info-header, .wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-personal-info-section label {
+    margin: 0 !important
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-personal-info-section .personal-info-header {
+    align-items: center;
+    display: flex;
+    gap: 1rem
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-personal-info-section .personal-info-header span {
+    font-size: 16px !important;
+    font-weight: 700
+}
+
+.wpaff-main-settings #wpaff-settings #wpaff-detail-form .wpaff-personal-info-section .personal-info-header i {
+    border-radius: 1.5rem;
+    border-width: 1px;
+    --tw-bg-opacity: 1;
+    background-color: rgb(241 245 249/var(--tw-bg-opacity));
+    padding: .75rem
+}
+
+.wpaff-main-settings #wpaff-settings .wpaff-email-section, .wpaff-main-settings #wpaff-settings .wpaff-phone-section {
+    margin: 0 !important
+}
+
+.wpaff-main-settings #wpaff-settings .wpaff-email-section label, .wpaff-main-settings #wpaff-settings .wpaff-phone-section label {
+    font-size: 15px;
+    font-weight: 600
+}
+
+.wpaff-main-settings #wpaff-settings .wpaff-email-section input, .wpaff-main-settings #wpaff-settings .wpaff-phone-section input {
+    border-radius: .375rem;
+    border-width: 1px;
+    font-size: 15px;
+    padding-bottom: .75rem;
+    padding-left: .75rem;
+    padding-right: .75rem;
+    padding-top: .75rem
+}
+
+.wpaff-main-settings .wpaff-shipping-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0 !important;
+    padding: 1.5rem !important;
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1) !important;
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color) !important;
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow) !important
+}
+
+.wpaff-main-settings .wpaff-shipping-info-section label {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 !important
+}
+
+.wpaff-main-settings .wpaff-shipping-info-section input, .wpaff-main-settings .wpaff-shipping-info-section select {
+    border-radius: .375rem;
+    border-width: 1px;
+    font-size: 15px;
+    padding-bottom: .75rem;
+    padding-left: .75rem;
+    padding-right: .75rem;
+    padding-top: .75rem
+}
+
+.wpaff-main-settings .wpaff-shipping-info-section .shipping-info-header {
+    align-items: center;
+    display: flex;
+    gap: 1rem
+}
+
+.wpaff-main-settings .wpaff-shipping-info-section .shipping-info-header span {
+    font-size: 16px !important;
+    font-weight: 700
+}
+
+.wpaff-main-settings .wpaff-shipping-info-section .shipping-info-header i {
+    border-radius: 1.5rem;
+    border-width: 1px;
+    --tw-bg-opacity: 1;
+    background-color: rgb(241 245 249/var(--tw-bg-opacity));
+    padding: .75rem
+}
+
+.wpaff-main-settings .wpaff-social-links-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0 !important;
+    padding: 1.5rem !important;
+    --tw-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1) !important;
+    --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color) !important;
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow) !important
+}
+
+.wpaff-main-settings .wpaff-social-links-section label {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 !important
+}
+
+.wpaff-main-settings .wpaff-social-links-section input {
+    border-radius: .375rem;
+    border-width: 1px;
+    font-size: 15px;
+    padding-bottom: .75rem;
+    padding-left: .75rem;
+    padding-right: .75rem;
+    padding-top: .75rem
+}
+
+.wpaff-main-settings .wpaff-social-links-section .social-links-header {
+    align-items: center;
+    display: flex;
+    gap: 1rem
+}
+
+.wpaff-main-settings .wpaff-social-links-section .social-links-header span {
+    font-size: 16px !important;
+    font-weight: 700
+}
+
+.wpaff-main-settings .wpaff-social-links-section .social-links-header i {
+    border-radius: 1.5rem;
+    border-width: 1px;
+    --tw-bg-opacity: 1;
+    background-color: rgb(241 245 249/var(--tw-bg-opacity));
+    padding: .75rem
+}
+
+.wpaff-main-settings .wpaff-save-button button {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    width: 200px
+}
+
+.wpaff-main-settings .wpaff-loader {
+    animation: wpaffRotate 1s linear infinite;
+    border-radius: 100%;
+    height: 20px;
+    position: relative;
+    width: 20px
+}
+
+.wpaff-main-settings .wpaff-loader:before {
+    animation: wpaffPrixClipFix 3s linear infinite;
+    border: 5px solid #fff;
+    border-radius: 100%;
+    box-sizing: border-box;
+    content: "";
+    inset: 0;
+    position: absolute
+}
+
+@keyframes wpaffRotate {
+    to {
+        transform: rotate(1turn)
+    }
+}
+
+@keyframes wpaffPrixClipFix {
+    0% {
+        -webkit-clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0);
+        clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0)
+    }
+    25% {
+        -webkit-clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0);
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0)
+    }
+    50% {
+        -webkit-clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 100%);
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 100%)
+    }
+    75% {
+        -webkit-clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%);
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%)
+    }
+    to {
+        -webkit-clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0);
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0)
+    }
+}
+
+.aff-section {
+    --tw-border-spacing-x: 0px;
+    --tw-border-spacing-y: 0px;
+    border-right-width: 2px;
+    border-spacing: var(--tw-border-spacing-x) var(--tw-border-spacing-y);
+    --tw-border-opacity: 1;
+    border-color: rgb(255 251 235/var(--tw-border-opacity))
+}

@@ -1,0 +1,202 @@
+
+.wpaff-pbar-container {
+    border: 1px solid inherit;
+    border-radius: 5px;
+    width: 60%;
+    margin: auto auto;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+
+    /*!*remove below*!*/
+    /*border: 1px solid red;*/
+}
+
+.wpaff-pbar-fields-container {
+    width: 100%;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    /*remove below*/
+    /*border: 1px solid blue;*/
+
+}
+
+.wpaff-pbar-container .wpaff-pbar-overview-container {
+
+    /*//remove below*/
+    /*border: 1px solid chartreuse;*/
+}
+
+.wpaff-pbar-container .wpaff-pbar-overview-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.wpaff-pbar-container .wpaff-pbar-overview-container .wpaff-pbar-overview-title {
+    font-size: 2rem;
+}
+
+.wpaff-pbar-container .wpaff-pbar-overview-container .wpaff-pbar-overview-description {
+    font-size: 1rem;
+    /*text-align: center;*/
+}
+
+.wpaff-pbar-container .wpaff-pbar-input-fields-wrapper {
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    /*remove this*/
+    /*border: 1px solid skyblue;*/
+}
+
+.wpaff-pbar-input-container input, select {
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+}
+
+.wpaff-pbar-container .wpaff-pbar-submit-button-wrapper button {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;;
+    gap: 20px;
+    min-width: 200px;
+}
+
+.wpaff-pbar-container .wpaff-pbar-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+
+    /*//remove below*/
+    /*border: 1px solid navajowhite;*/
+}
+
+.wpaff-pbar-container .wpaff-pbar-input-container .wpaff-pbar-label {
+    display: flex;
+    flex-direction: row;
+    justify-content: start;
+    gap: 10px;
+}
+
+.wpaff-pbar-container .wpaff-pbar-button-container {
+    text-align: center;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    /*border: 1px solid blueviolet;*/
+    /*padding: 0.5rem;*/
+}
+
+.wpaff-pbar-container .wpaff-pbar-button-container .wpaff-pbar-button {
+    text-align: center;
+    background-color: black;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: max-content;
+    align-items: center;
+}
+
+/* Confirmation Page */
+.wpaff-pbar-container .wpaff-pbar-confirmation-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+
+    /*//remove below*/
+    /*border: 1px solid deeppink;*/
+}
+
+.wpaff-pbar-container .wpaff-pbar-confirmation-container .wpaff-pbar-confirmation-icon {
+    width: 250px;
+    margin: auto;
+}
+
+.wpaff-pbar-container .wpaff-pbar-confirmation-container .wpaff-pbar-confirmation-header {
+    text-align: center;
+    font-size: 2rem;
+}
+
+.wpaff-pbar-container .wpaff-pbar-confirmation-container .wpaff-pbar-confirmation-body {
+    text-align: center;
+    font-size: 1rem;
+}
+
+/*//Page Specific*/
+.wpaff-pbar-fields-container.hide {
+    display: none;
+}
+
+.wpaff-pbar-container .wpaff-text-danger {
+    color: red;
+    margin: 0 !important;
+}
+
+#wpaff-registration-block > #confirmation-block {
+    width: 100%;
+}
+
+#wpaff-registration-block #confirmation-block.hide {
+    display: none;
+}
+
+.wpaff-mandatory-field {
+    color: red;
+}
+
+.wpaff-loader {
+    width: 20px;
+    height: 20px;
+    border-radius: 100%;
+    position: relative;
+    animation: wpaffRotate 1s linear infinite
+}
+
+.wpaff-loader::before {
+    content: "";
+    box-sizing: border-box;
+    position: absolute;
+    inset: 0px;
+    border-radius: 100%;
+    border: 5px solid #FFF;
+    animation: wpaffPrixClipFix 2s linear infinite;
+}
+
+@keyframes wpaffRotate {
+    100% {
+        transform: rotate(360deg)
+    }
+}
+
+@keyframes wpaffPrixClipFix {
+    0% {
+        clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0)
+    }
+    25% {
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0)
+    }
+    50% {
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 100%)
+    }
+    75% {
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%)
+    }
+    100% {
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0)
+    }
+}

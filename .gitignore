@@ -1,0 +1,21 @@
+# El vendor/ SI se versiona: WordPress instala el plugin tal cual,
+# no se ejecuta composer install en el servidor.
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.idea/
+.vscode/
+*.sublime-*
+*.swp
+
+# Empaquetado
+*.zip
+/build/
+/dist/
+
+# Logs
+*.log

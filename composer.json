@@ -1,0 +1,17 @@
+{
+  "name": "ideaalab/wp-affiliate",
+  "description": "Affiliate marketing for WooCommerce",
+  "license": "GPL-3.0-or-later",
+  "autoload": {
+    "psr-4": {
+      "WPAffiliate\\App\\": "app/",
+      "WPAffiliate\\Core\\": "Core/",
+      "WPAffiliate\\Pro\\": "Pro/"
+    }
+  },
+  "require": {
+    "vlucas/valitron": "^1.4",
+    "yahnis-elsts/plugin-update-checker": "v5.5",
+    "cartrabbit/request-helper": "dev-main"
+  }
+}

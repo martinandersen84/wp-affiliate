@@ -1,0 +1,546 @@
+<?php
+
+namespace WPAffiliate\App\Admin;
+
+defined('ABSPATH') or exit;
+
+use WPAffiliate\App\Helpers\Functions;
+use WPAffiliate\App\Services\Settings;
+use WPAffiliate\Core\Models\CommissionEarning;
+use WPAffiliate\Core\Models\Program;
+
+/**
+ * Panel de administracion en PHP nativo.
+ */
+class Menu
+{
+    const PER_PAGE = 30;
+
+    /**
+     * Paginas del plugin: slug corto => [titulo de menu, callback de render].
+     */
+    private static function pages()
+    {
+        return [
+            ''             => [__('Escritorio', 'wp-affiliate'), 'renderDashboard'],
+            'affiliates'   => [__('Afiliados', 'wp-affiliate'), 'renderAffiliates'],
+            'commissions'  => [__('Comisiones', 'wp-affiliate'), 'renderCommissions'],
+            'orders'       => [__('Pedidos', 'wp-affiliate'), 'renderOrders'],
+            'payouts'      => [__('Pagos', 'wp-affiliate'), 'renderPayouts'],
+            'programs'     => [__('Programas', 'wp-affiliate'), 'renderPrograms'],
+            'settings'     => [__('Ajustes', 'wp-affiliate'), 'renderSettings'],
+        ];
+    }
+
+    public static function init()
+    {
+        add_action('admin_menu', [__CLASS__, 'registerMenu']);
+        add_action('admin_init', [__CLASS__, 'handlePost']);
+        add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue']);
+    }
+
+    public static function registerMenu()
+    {
+        $slug = WPAFF_PLUGIN_SLUG;
+        $cap = Helper::CAPABILITY;
+
+        add_menu_page(
+            __('WP Affiliate', 'wp-affiliate'),
+            __('WP Affiliate', 'wp-affiliate'),
+            $cap,
+            $slug,
+            [__CLASS__, 'renderDashboard'],
+            'dashicons-money-alt',
+            56
+        );
+
+        foreach (self::pages() as $key => [$title, $callback]) {
+            add_submenu_page(
+                $slug,
+                $title,
+                $title,
+                $cap,
+                $key ? $slug . '-' . $key : $slug,
+                [__CLASS__, $callback]
+            );
+        }
+
+        // La pantalla de migracion solo aparece si hay datos del plugin anterior.
+        if (Migrator::hasLegacyData()) {
+            add_submenu_page(
+                $slug,
+                __('Migrar datos', 'wp-affiliate'),
+                __('Migrar datos', 'wp-affiliate'),
+                $cap,
+                $slug . '-migration',
+                [__CLASS__, 'renderMigration']
+            );
+        }
+    }
+
+    public static function renderMigration()
+    {
+        self::open(__('Migrar datos del plugin anterior', 'wp-affiliate'));
+
+        $doneAt = get_option(Migrator::DONE_OPTION, '');
+
+        self::view('migration', [
+            'preview' => Migrator::preview(),
+            'done'    => Migrator::isDone() && $doneAt !== 'dismissed',
+            'doneAt'  => $doneAt,
+        ]);
+
+        self::close();
+    }
+
+    public static function enqueue($hook)
+    {
+        if (strpos($hook, WPAFF_PLUGIN_SLUG) === false) {
+            return;
+        }
+
+        wp_enqueue_style(
+            'wp-affiliate-admin',
+            WPAFF_PLUGIN_URL . 'resources/admin/css/admin.css',
+            [],
+            WPAFF_VERSION
+        );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Render                                                             */
+    /* ------------------------------------------------------------------ */
+
+    private static function open($title, $actions = '')
+    {
+        Helper::checkCap();
+
+        echo '<div class="wrap wpaff-wrap">';
+        echo '<h1 class="wp-heading-inline">' . esc_html($title) . '</h1>';
+
+        if ($actions) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML construido internamente
+            echo $actions;
+        }
+
+        echo '<hr class="wp-header-end">';
+
+        Helper::renderNotices();
+    }
+
+    private static function close()
+    {
+        echo '</div>';
+    }
+
+    private static function view($name, array $vars = [])
+    {
+        extract($vars, EXTR_SKIP);
+
+        include WPAFF_PLUGIN_PATH . 'app/Admin/views/' . $name . '.php';
+    }
+
+    public static function renderDashboard()
+    {
+        self::open(__('WP Affiliate', 'wp-affiliate'));
+
+        self::view('dashboard', [
+            'summary'       => Data::dashboardSummary(),
+            'topAffiliates' => Data::topAffiliates(5),
+            'recentOrders'  => Data::recentOrders(8),
+        ]);
+
+        self::close();
+    }
+
+    public static function renderAffiliates()
+    {
+        $id = (int)Helper::getParam('id', 0);
+
+        if ($id) {
+            self::open(__('Ficha de afiliado', 'wp-affiliate'));
+
+            $affiliate = Data::getAffiliate($id);
+
+            if (!$affiliate) {
+                echo '<div class="notice notice-error"><p>' . esc_html__('Afiliado no encontrado', 'wp-affiliate') . '</p></div>';
+            } else {
+                [$commissions] = Commissions::listCommissions(['affiliate_id' => $id], 1, 20);
+
+                self::view('affiliate-detail', [
+                    'affiliate'   => $affiliate,
+                    'coupons'     => Data::affiliateCoupons($id),
+                    'commissions' => $commissions,
+                    'balance'     => Helper::getAffiliateBalance($id),
+                ]);
+            }
+
+            self::close();
+
+            return;
+        }
+
+        self::open(__('Afiliados', 'wp-affiliate'));
+
+        $filters = [
+            'status' => Helper::getParam('status'),
+            'search' => Helper::getParam('s'),
+        ];
+
+        $page = Helper::currentPageNumber();
+
+        [$rows, $total, $currency] = Data::listAffiliates($filters, $page, self::PER_PAGE);
+
+        self::view('affiliates', [
+            'rows'     => $rows,
+            'total'    => $total,
+            'page'     => $page,
+            'perPage'  => self::PER_PAGE,
+            'filters'  => $filters,
+            'counts'   => Data::affiliateStatusCounts(),
+            'currency' => $currency,
+        ]);
+
+        self::close();
+    }
+
+    public static function renderCommissions()
+    {
+        $action = Helper::getParam('action');
+
+        if ($action === 'create') {
+            self::open(__('Crear comisión', 'wp-affiliate'));
+
+            self::view('commission-create', [
+                'affiliates'      => Helper::getAllAffiliates(),
+                'programs'        => Program::query()->select('*')->orderBy('title', 'ASC')->get(),
+                'defaultCurrency' => Functions::getSelectedCurrency(),
+            ]);
+
+            self::close();
+
+            return;
+        }
+
+        if ($action === 'edit') {
+            self::open(__('Editar comisión', 'wp-affiliate'));
+
+            $commission = Commissions::getById((int)Helper::getParam('id', 0));
+
+            if (!$commission) {
+                echo '<div class="notice notice-error"><p>' . esc_html__('Comisión no encontrada', 'wp-affiliate') . '</p></div>';
+            } else {
+                self::view('commission-edit', ['commission' => $commission]);
+            }
+
+            self::close();
+
+            return;
+        }
+
+        $actions = sprintf(
+            '<a href="%s" class="page-title-action">%s</a>',
+            esc_url(Helper::url('commissions', ['action' => 'create'])),
+            esc_html__('Crear comisión', 'wp-affiliate')
+        );
+
+        self::open(__('Comisiones', 'wp-affiliate'), $actions);
+
+        $filters = [
+            'status'       => Helper::getParam('status'),
+            'affiliate_id' => Helper::getParam('affiliate_id'),
+            'search'       => Helper::getParam('s'),
+        ];
+
+        $page = Helper::currentPageNumber();
+
+        [$rows, $total] = Commissions::listCommissions($filters, $page, self::PER_PAGE);
+
+        self::view('commissions', [
+            'rows'       => $rows,
+            'total'      => $total,
+            'page'       => $page,
+            'perPage'    => self::PER_PAGE,
+            'filters'    => $filters,
+            'counts'     => Commissions::countsByStatus(),
+            'affiliates' => Helper::getAllAffiliates(),
+        ]);
+
+        self::close();
+    }
+
+    public static function renderOrders()
+    {
+        self::open(__('Pedidos con afiliado', 'wp-affiliate'));
+
+        $filters = [
+            'affiliate_id' => Helper::getParam('affiliate_id'),
+            'medium'       => Helper::getParam('medium'),
+            'search'       => Helper::getParam('s'),
+        ];
+
+        $page = Helper::currentPageNumber();
+
+        [$rows, $total] = Data::listOrders($filters, $page, self::PER_PAGE);
+
+        self::view('orders', [
+            'rows'       => $rows,
+            'total'      => $total,
+            'page'       => $page,
+            'perPage'    => self::PER_PAGE,
+            'filters'    => $filters,
+            'affiliates' => Helper::getAllAffiliates(),
+        ]);
+
+        self::close();
+    }
+
+    public static function renderPayouts()
+    {
+        $tab = Helper::getParam('tab', 'pending');
+
+        self::open(__('Pagos', 'wp-affiliate'));
+
+        $tabs = [
+            'pending' => __('Saldos pendientes', 'wp-affiliate'),
+            'history' => __('Historial', 'wp-affiliate'),
+        ];
+
+        echo '<h2 class="nav-tab-wrapper">';
+
+        foreach ($tabs as $key => $label) {
+            printf(
+                '<a href="%s" class="nav-tab%s">%s</a>',
+                esc_url(Helper::url('payouts', ['tab' => $key])),
+                $tab === $key ? ' nav-tab-active' : '',
+                esc_html($label)
+            );
+        }
+
+        echo '</h2>';
+
+        $page = Helper::currentPageNumber();
+
+        if ($tab === 'history') {
+            [$rows, $total] = Payouts::listHistory($page, self::PER_PAGE, Helper::getParam('source'));
+
+            self::view('payouts-history', [
+                'rows'    => $rows,
+                'total'   => $total,
+                'page'    => $page,
+                'perPage' => self::PER_PAGE,
+                'source'  => Helper::getParam('source'),
+            ]);
+        } else {
+            [$rows, $total, $currency] = Payouts::listPending(Helper::getParam('s'), $page, self::PER_PAGE);
+
+            self::view('payouts-pending', [
+                'rows'     => $rows,
+                'total'    => $total,
+                'page'     => $page,
+                'perPage'  => self::PER_PAGE,
+                'currency' => $currency,
+                'search'   => Helper::getParam('s'),
+            ]);
+        }
+
+        self::close();
+    }
+
+    public static function renderPrograms()
+    {
+        self::open(__('Programas', 'wp-affiliate'));
+
+        self::view('programs', [
+            'programs' => Data::listPrograms(),
+        ]);
+
+        self::close();
+    }
+
+    public static function renderSettings()
+    {
+        self::open(__('Ajustes', 'wp-affiliate'));
+
+        self::view('settings', [
+            'settings' => Settings::fetchSettings(),
+            'programs' => Program::query()->select('*')->orderBy('title', 'ASC')->get(),
+            'pages'    => get_pages(['number' => 200]),
+            'statuses' => function_exists('wc_get_order_statuses') ? wc_get_order_statuses() : [],
+        ]);
+
+        self::close();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* POST handlers                                                      */
+    /* ------------------------------------------------------------------ */
+
+    public static function handlePost()
+    {
+        if (empty($_POST['wpaff_action'])) {
+            return;
+        }
+
+        Helper::checkCap();
+
+        $action = sanitize_text_field(wp_unslash($_POST['wpaff_action']));
+
+        $handlers = [
+            'record_manual_payout' => 'handleRecordPayout',
+            'create_commission'    => 'handleCreateCommission',
+            'update_commission'    => 'handleUpdateCommission',
+            'bulk_commissions'     => 'handleBulkCommissions',
+            'delete_program'       => 'handleDeleteProgram',
+            'save_settings'        => 'handleSaveSettings',
+            'run_migration'        => 'handleRunMigration',
+        ];
+
+        if (isset($handlers[$action])) {
+            call_user_func([__CLASS__, $handlers[$action]]);
+        }
+    }
+
+    private static function post($key, $default = '')
+    {
+        return isset($_POST[$key]) ? sanitize_text_field(wp_unslash($_POST[$key])) : $default;
+    }
+
+    private static function postText($key, $default = '')
+    {
+        return isset($_POST[$key]) ? sanitize_textarea_field(wp_unslash($_POST[$key])) : $default;
+    }
+
+    private static function postAmount($key)
+    {
+        $raw = isset($_POST[$key]) ? wp_unslash($_POST[$key]) : '0';
+
+        return (float)str_replace(',', '.', $raw);
+    }
+
+    private static function redirect($page, $args = [])
+    {
+        wp_safe_redirect(Helper::url($page, $args));
+        exit;
+    }
+
+    private static function handleRecordPayout()
+    {
+        Helper::checkNonce('wpaff_payout');
+
+        [$ok, $id, $msg] = Payouts::recordManual([
+            'affiliate_id'   => (int)self::post('affiliate_id', 0),
+            'amount'         => self::postAmount('amount'),
+            'admin_note'     => self::postText('admin_note'),
+            'affiliate_note' => self::postText('affiliate_note'),
+            'currency'       => self::post('currency'),
+            'send_email'     => !empty($_POST['send_email']),
+        ]);
+
+        Helper::notice($msg, $ok ? 'success' : 'error');
+
+        self::redirect('payouts', ['tab' => $ok ? 'history' : 'pending']);
+    }
+
+    private static function handleCreateCommission()
+    {
+        Helper::checkNonce('wpaff_commission_create');
+
+        [$ok, $id, $msg] = Commissions::create([
+            'affiliate_id'      => (int)self::post('affiliate_id', 0),
+            'program_id'        => (int)self::post('program_id', 0),
+            'commission_amount' => self::postAmount('commission_amount'),
+            'currency'          => self::post('currency'),
+            'wc_order_id'       => (int)self::post('wc_order_id', 0),
+            'reason'            => self::postText('reason'),
+            'status'            => self::post('status', CommissionEarning::PENDING),
+        ]);
+
+        Helper::notice($msg, $ok ? 'success' : 'error');
+
+        self::redirect('commissions', $ok ? [] : ['action' => 'create']);
+    }
+
+    private static function handleUpdateCommission()
+    {
+        Helper::checkNonce('wpaff_commission_update');
+
+        $id = (int)self::post('commission_id', 0);
+
+        [$ok, $msg] = Commissions::update($id, [
+            'commission_amount' => self::postAmount('commission_amount'),
+            'status'            => self::post('status'),
+            'reason'            => self::postText('reason'),
+        ]);
+
+        Helper::notice($msg, $ok ? 'success' : 'error');
+
+        self::redirect('commissions', $ok ? [] : ['action' => 'edit', 'id' => $id]);
+    }
+
+    /**
+     * Aprobar / rechazar / volver a pendiente en bloque desde el listado.
+     */
+    private static function handleBulkCommissions()
+    {
+        Helper::checkNonce('wpaff_commissions_bulk');
+
+        $status = self::post('bulk_status');
+        $ids = isset($_POST['commission_ids']) ? array_map('intval', (array)wp_unslash($_POST['commission_ids'])) : [];
+
+        if (empty($ids)) {
+            Helper::notice(__('No has seleccionado ninguna comisión', 'wp-affiliate'), 'error');
+
+            self::redirect('commissions');
+        }
+
+        if (!in_array($status, Commissions::validStatuses(), true)) {
+            Helper::notice(__('Acción no válida', 'wp-affiliate'), 'error');
+
+            self::redirect('commissions');
+        }
+
+        [$ok, $msg] = Commissions::bulkChangeStatus($ids, $status);
+
+        Helper::notice($msg, $ok ? 'success' : 'error');
+
+        self::redirect('commissions');
+    }
+
+    private static function handleDeleteProgram()
+    {
+        Helper::checkNonce('wpaff_delete_program');
+
+        [$ok, $msg] = Data::deleteProgramPermanently((int)self::post('program_id', 0));
+
+        Helper::notice($msg, $ok ? 'success' : 'error');
+
+        self::redirect('programs');
+    }
+
+    private static function handleSaveSettings()
+    {
+        Helper::checkNonce('wpaff_settings');
+
+        [$ok, $msg] = SettingsForm::save($_POST);
+
+        Helper::notice($msg, $ok ? 'success' : 'error');
+
+        self::redirect('settings');
+    }
+
+    private static function handleRunMigration()
+    {
+        Helper::checkNonce('wpaff_migrate');
+
+        [$ok, $msg, $log] = Migrator::run(!empty($_POST['overwrite']));
+
+        if (!empty($log)) {
+            $msg .= ' — ' . implode(' · ', $log);
+        }
+
+        Helper::notice($msg, $ok ? 'success' : 'error');
+
+        self::redirect('migration');
+    }
+}

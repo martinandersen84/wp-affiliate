@@ -1,0 +1,171 @@
+/* WP Affiliate - panel de administracion */
+
+.wpaff-wrap .wpaff-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.wpaff-card {
+    display: block;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-left-width: 4px;
+    border-radius: 4px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+}
+
+.wpaff-card:hover {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+    color: inherit;
+}
+
+.wpaff-card--warning { border-left-color: #dba617; }
+.wpaff-card--success { border-left-color: #00a32a; }
+.wpaff-card--info    { border-left-color: #2271b1; }
+.wpaff-card--neutral { border-left-color: #c3c4c7; }
+
+.wpaff-card__label {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #646970;
+}
+
+.wpaff-card__value {
+    display: block;
+    margin: 6px 0 2px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.wpaff-card__meta {
+    display: block;
+    font-size: 12px;
+    color: #646970;
+}
+
+.wpaff-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+}
+
+.wpaff-column h2 {
+    font-size: 14px;
+    margin: 0 0 8px;
+}
+
+.wpaff-num {
+    text-align: right;
+}
+
+.wpaff-col-id {
+    width: 60px;
+}
+
+.wpaff-col-action {
+    width: 46%;
+}
+
+.wpaff-muted {
+    color: #646970;
+    font-size: 12px;
+}
+
+.wpaff-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.6;
+    background: #f0f0f1;
+    color: #3c434a;
+}
+
+.wpaff-badge--pending,
+.wpaff-badge--draft    { background: #fcf3d7; color: #8a6100; }
+.wpaff-badge--approved,
+.wpaff-badge--active,
+.wpaff-badge--success,
+.wpaff-badge--published { background: #ddf6e3; color: #005c1f; }
+.wpaff-badge--rejected,
+.wpaff-badge--failed,
+.wpaff-badge--inactive  { background: #fbe3e4; color: #8a1f11; }
+.wpaff-badge--info      { background: #dfe9f5; color: #14487f; }
+
+.wpaff-filters {
+    margin: 12px 0;
+}
+
+.wpaff-filters .search-box {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    float: none;
+}
+
+.wpaff-inline-notice {
+    margin: 12px 0 0;
+}
+
+.wpaff-row-actions .wpaff-link-action {
+    color: #2271b1;
+    cursor: pointer;
+    padding: 0;
+}
+
+.wpaff-row-actions .wpaff-link-action--danger {
+    color: #b32d2e;
+}
+
+.wpaff-inline-form {
+    display: inline;
+}
+
+.wpaff-payout-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.wpaff-payout-form .regular-text {
+    max-width: 180px;
+}
+
+.wpaff-inline-label {
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.wpaff-checkbox-inline {
+    display: inline-block;
+    margin: 0 16px 6px 0;
+    white-space: nowrap;
+}
+
+.wpaff-checkbox-block {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.wpaff-form h2 {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid #dcdcde;
+}
+
+.wpaff-form h2:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+}

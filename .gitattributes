@@ -1,0 +1,14 @@
+# Normalizar a LF en el repositorio, sin convertir en el checkout.
+* text=auto eol=lf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.gif binary
+*.svg binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.zip binary
+*.mo binary
