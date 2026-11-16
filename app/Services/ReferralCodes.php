@@ -12,13 +12,13 @@ defined('ABSPATH') or exit;
  * Codigos de afiliado: el codigo de referido (el del enlace) y el cupon de
  * descuento van siempre a la par, como en el plugin original.
  *
- * Cuando un afiliado cambia su codigo, el antiguo se guarda como alias: los
- * enlaces que ya hubiera compartido siguen funcionando y los pedidos hechos
- * con el codigo antiguo se le siguen atribuyendo.
+ * Cada afiliado tiene un unico codigo activo. Al cambiarlo, el anterior (y el
+ * enlace con el anterior) deja de funcionar, para que nadie pueda ir
+ * acumulando codigos. Los pedidos ya hechos se le siguen atribuyendo porque
+ * llevan guardado el id del afiliado.
  */
 class ReferralCodes
 {
-    const ALIASES_OPTION = 'wpaff_code_aliases';
     const MIN_LENGTH = 4;
     const MAX_LENGTH = 20;
 
@@ -35,7 +35,7 @@ class ReferralCodes
     }
 
     /**
-     * Afiliado por codigo de referido, codigo de cupon o codigo antiguo.
+     * Afiliado por codigo de referido o por codigo de cupon.
      */
     public static function findAffiliate($code)
     {
@@ -51,54 +51,21 @@ class ReferralCodes
             return $affiliate;
         }
 
-        $coupon = AffiliateCoupon::query()
-            ->where('coupon = %s', [$code])
-            ->where('deleted_at IS NULL')
-            ->first();
+        $affiliateId = self::affiliateIdForCoupon($code);
 
-        if ($coupon) {
-            return Affiliate::query()->find((int)$coupon->affiliate_id) ?: null;
-        }
-
-        $aliases = self::aliases();
-
-        if (isset($aliases[$code])) {
-            return Affiliate::query()->find((int)$aliases[$code]) ?: null;
-        }
-
-        return null;
+        return $affiliateId ? (Affiliate::query()->find($affiliateId) ?: null) : null;
     }
 
     /**
-     * Afiliado del primer cupon de afiliado aplicado en el pedido (incluidos
-     * los codigos antiguos de un afiliado que lo haya cambiado).
+     * Afiliado del primer cupon de afiliado aplicado en el pedido.
      */
     public static function affiliateFromCoupons(array $codes)
     {
         foreach ($codes as $code) {
-            $code = self::normalize($code);
+            $affiliateId = self::affiliateIdForCoupon($code);
 
-            if ($code === '') {
-                continue;
-            }
-
-            $coupon = AffiliateCoupon::query()
-                ->where('coupon = %s', [$code])
-                ->where('deleted_at IS NULL')
-                ->first();
-
-            if ($coupon) {
-                $affiliate = Affiliate::query()->find((int)$coupon->affiliate_id);
-
-                if ($affiliate) {
-                    return $affiliate;
-                }
-            }
-
-            $aliases = self::aliases();
-
-            if (isset($aliases[$code])) {
-                $affiliate = Affiliate::query()->find((int)$aliases[$code]);
+            if ($affiliateId) {
+                $affiliate = Affiliate::query()->find($affiliateId);
 
                 if ($affiliate) {
                     return $affiliate;
@@ -110,114 +77,28 @@ class ReferralCodes
     }
 
     /**
-     * Un codigo antiguo escrito a mano en el carrito sigue funcionando: se
-     * sirve como cupon virtual con las condiciones del cupon actual.
-     */
-    public static function aliasCouponData($data, $code, $coupon = null)
-    {
-        if ($data !== false || !is_string($code) || $code === '') {
-            return $data;
-        }
-
-        $code = self::normalize($code);
-        $aliases = self::aliases();
-
-        if (!isset($aliases[$code])) {
-            return $data;
-        }
-
-        // Si alguien ha creado despues un cupon real con ese codigo, manda el real.
-        remove_filter('woocommerce_get_shop_coupon_data', [__CLASS__, 'aliasCouponData'], 10);
-        $realId = function_exists('wc_get_coupon_id_by_code') ? wc_get_coupon_id_by_code($code) : 0;
-        add_filter('woocommerce_get_shop_coupon_data', [__CLASS__, 'aliasCouponData'], 10, 3);
-
-        if ($realId) {
-            return $data;
-        }
-
-        $primary = self::primaryCoupon((int)$aliases[$code]);
-
-        if (!$primary) {
-            return $data;
-        }
-
-        remove_filter('woocommerce_get_shop_coupon_data', [__CLASS__, 'aliasCouponData'], 10);
-        $current = new \WC_Coupon((int)$primary->woo_coupon_id);
-        add_filter('woocommerce_get_shop_coupon_data', [__CLASS__, 'aliasCouponData'], 10, 3);
-
-        if (!$current->get_id() || $current->get_status() !== 'publish') {
-            return $data;
-        }
-
-        $props = $current->get_data();
-
-        foreach (['id', 'code', 'status', 'date_created', 'date_modified', 'usage_count', 'used_by', 'meta_data'] as $key) {
-            unset($props[$key]);
-        }
-
-        return $props;
-    }
-
-    /**
-     * Id del afiliado dueño de un codigo de cupon (actual o antiguo), o 0.
+     * Id del afiliado dueño de un codigo de cupon, o 0.
      */
     public static function affiliateIdForCoupon($code)
     {
+        static $cache = [];
+
         $code = self::normalize($code);
 
         if ($code === '') {
             return 0;
         }
 
-        $coupon = AffiliateCoupon::query()
-            ->where('coupon = %s', [$code])
-            ->where('deleted_at IS NULL')
-            ->first();
+        if (!array_key_exists($code, $cache)) {
+            $coupon = AffiliateCoupon::query()
+                ->where('coupon = %s', [$code])
+                ->where('deleted_at IS NULL')
+                ->first();
 
-        if ($coupon) {
-            return (int)$coupon->affiliate_id;
+            $cache[$code] = $coupon ? (int)$coupon->affiliate_id : 0;
         }
 
-        $aliases = self::aliases();
-
-        return isset($aliases[$code]) ? (int)$aliases[$code] : 0;
-    }
-
-    /**
-     * Impide acumular dos codigos del mismo afiliado (p. ej. el antiguo y el
-     * nuevo). Se conserva el que se aplico primero.
-     */
-    public static function preventDuplicateAffiliateCoupons($valid, $coupon)
-    {
-        if (!$valid || !function_exists('WC') || !WC()->cart) {
-            return $valid;
-        }
-
-        $code = self::normalize($coupon->get_code());
-        $owner = self::affiliateIdForCoupon($code);
-
-        if (!$owner) {
-            return $valid;
-        }
-
-        $applied = array_map([__CLASS__, 'normalize'], (array)WC()->cart->get_applied_coupons());
-        $position = array_search($code, $applied, true);
-        $previous = $position === false ? $applied : array_slice($applied, 0, $position);
-
-        foreach ($previous as $other) {
-            if ($other !== $code && self::affiliateIdForCoupon($other) === $owner) {
-                throw new \Exception(__('Ya tienes aplicado un código de descuento de esta misma persona.', 'wp-affiliate'), 100);
-            }
-        }
-
-        return $valid;
-    }
-
-    public static function aliases()
-    {
-        $aliases = get_option(self::ALIASES_OPTION, []);
-
-        return is_array($aliases) ? $aliases : [];
+        return $cache[$code];
     }
 
     /**
@@ -250,12 +131,6 @@ class ReferralCodes
         $owner = Affiliate::query()->where('referral_code = %s', [$code])->first();
 
         if ($owner && (int)$owner->id !== (int)$affiliateId) {
-            return __('Ese código ya lo usa otra persona. Prueba con otro.', 'wp-affiliate');
-        }
-
-        $aliases = self::aliases();
-
-        if (isset($aliases[$code]) && (int)$aliases[$code] !== (int)$affiliateId) {
             return __('Ese código ya lo usa otra persona. Prueba con otro.', 'wp-affiliate');
         }
 
@@ -300,7 +175,7 @@ class ReferralCodes
     }
 
     /**
-     * Cambia el codigo del afiliado (cupon + enlace).
+     * Cambia el codigo del afiliado (cupon + enlace). El anterior deja de funcionar.
      *
      * @return array{0: bool, 1: string}
      */
@@ -344,6 +219,7 @@ class ReferralCodes
             );
         }
 
+        // Historial solo informativo: los codigos antiguos ya no se aceptan.
         $meta = Functions::jsonDecode($affiliate->meta_data ?? '');
         $meta = is_array($meta) ? $meta : [];
         $meta['code_changed_at'] = time();
@@ -357,20 +233,8 @@ class ReferralCodes
             'meta_data'     => wp_json_encode($meta),
         ], ['id' => (int)$affiliate->id]);
 
-        // Los codigos antiguos siguen apuntando a este afiliado.
-        $aliases = self::aliases();
-
-        foreach ([$old, $oldCouponCode] as $previous) {
-            if ($previous !== '' && $previous !== $code) {
-                $aliases[$previous] = (int)$affiliate->id;
-            }
-        }
-
-        unset($aliases[$code]);
-        update_option(self::ALIASES_OPTION, $aliases, false);
-
         do_action('wpaff_affiliate_code_changed', (int)$affiliate->id, $code, $old);
 
-        return [true, sprintf(__('Listo: tu código ahora es %s.', 'wp-affiliate'), strtoupper($code))];
+        return [true, sprintf(__('Listo: tu código ahora es %s. El anterior ya no funciona.', 'wp-affiliate'), strtoupper($code))];
     }
 }

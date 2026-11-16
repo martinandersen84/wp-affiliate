@@ -83,6 +83,10 @@
 }
 
 .rewards-panel__terms {
+    margin: 0 0 .35em;
+}
+
+.rewards-panel__exclusive {
     margin: 0 0 1em;
 }
 
@@ -215,6 +219,15 @@
 
 .rewards-panel__code-form {
     margin-top: .75em;
+}
+
+.rewards-panel__warning {
+    margin: 0 0 .75em;
+    padding: .6em .85em;
+    border-left: 3px solid var(--rewards-wait);
+    border-radius: 0;
+    background: rgba(161, 92, 0, .08);
+    font-size: .9em;
 }
 
 .rewards-panel__code-row {

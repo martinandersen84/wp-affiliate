@@ -62,9 +62,10 @@ mantenimiento desde 2025. Respecto al original:
   lista de programas, que salían vacíos.
 * Actualizaciones desde github.com/martinandersen84/wp-affiliate.
 * El afiliado puede elegir su propio código desde el panel (activable en Ajustes, un
-  cambio cada 24 h). El enlace cambia con él y el código y el enlace anteriores siguen
-  funcionando y atribuyéndose a ese afiliado. No se pueden acumular dos códigos de la
-  misma persona en un pedido.
+  cambio cada 24 h, con confirmación). El enlace cambia con él y el código y el enlace
+  anteriores dejan de funcionar.
+* Código de afiliado exclusivo (activable en Ajustes): no se combina con otros cupones,
+  con otro código de afiliado ni con el descuento por productos registrados.
 * Código y enlace como etiquetas con botón de copiar con icono; icono de regalo en el
   menú de Mi cuenta cuando el tema usa iconos en el menú.
 * Atribución: un pedido con el cupón del afiliado cuenta siempre, también si el cliente

@@ -27,17 +27,6 @@ class CouponController
 
         $coupon = new \WC_Coupon($post_id);
 
-        $affiliate = Affiliate::query()->find((int)$affiliateCoupon->affiliate_id);
-        $newCode = \WPAffiliate\App\Services\ReferralCodes::normalize($coupon->get_code());
-
-        // El codigo anterior queda como alias para no romper enlaces compartidos.
-        if ($affiliate && $affiliate->referral_code && \WPAffiliate\App\Services\ReferralCodes::normalize($affiliate->referral_code) !== $newCode) {
-            $aliases = \WPAffiliate\App\Services\ReferralCodes::aliases();
-            $aliases[\WPAffiliate\App\Services\ReferralCodes::normalize($affiliate->referral_code)] = (int)$affiliate->id;
-            unset($aliases[$newCode]);
-            update_option(\WPAffiliate\App\Services\ReferralCodes::ALIASES_OPTION, $aliases, false);
-        }
-
         Affiliate::query()->update([
             'referral_code' => $coupon->get_code()
         ], ['id' => $affiliateCoupon->affiliate_id]);

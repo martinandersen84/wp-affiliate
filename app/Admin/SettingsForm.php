@@ -71,6 +71,9 @@ class SettingsForm
         $defaultProgram = (int)self::value($post, 'default_program_id', 0);
         $existing['general']['default_program_id'] = $defaultProgram ?: null;
 
+        // El codigo de afiliado no se combina con otros descuentos.
+        $existing['general']['exclusive_coupon'] = !empty($post['exclusive_coupon']);
+
         // Aprobacion automatica de comisiones.
         $existing['general']['auto_approve_commission'] = !empty($post['auto_approve_commission']);
         $existing['general']['auto_approve_delay_in_days'] = max(0, (int)self::value($post, 'auto_approve_delay_in_days', 0));

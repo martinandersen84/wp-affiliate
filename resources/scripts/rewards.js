@@ -75,6 +75,16 @@
         });
     });
 
+    // Confirmar antes de cambiar el codigo: el anterior deja de funcionar.
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        var message = form.getAttribute && form.getAttribute('data-rewards-confirm');
+
+        if (message && !window.confirm(message)) {
+            event.preventDefault();
+        }
+    });
+
     // El codigo nuevo se escribe en mayusculas y sin espacios.
     document.addEventListener('input', function (event) {
         if (!event.target.matches || !event.target.matches('.rewards-panel__code-input')) {

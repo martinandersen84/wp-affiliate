@@ -21,7 +21,7 @@ class DataRepair
     /**
      * Sube este numero cuando haya que volver a pasar la reparacion.
      */
-    const REVISION = 2;
+    const REVISION = 3;
     const OPTION = 'wpaff_data_repair_rev';
     const BATCH = 200;
 
@@ -85,6 +85,9 @@ class DataRepair
                 $fixed++;
             }
         } while (count($rows) === self::BATCH);
+
+        // Alias de codigos de una version de pruebas: ya no se usan.
+        delete_option('wpaff_code_aliases');
 
         update_option(self::OPTION, self::REVISION);
 

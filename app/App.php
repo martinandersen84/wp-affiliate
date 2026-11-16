@@ -29,8 +29,7 @@ class App extends Container
 
             Admin\Menu::init();
             Front\Rewards::init();
-            add_filter('woocommerce_get_shop_coupon_data', [Services\ReferralCodes::class, 'aliasCouponData'], 10, 3);
-            add_filter('woocommerce_coupon_is_valid', [Services\ReferralCodes::class, 'preventDuplicateAffiliateCoupons'], 10, 2);
+            Services\CouponRules::init();
 
             static::registerShortCodes();
             do_action('wpaff_after_init');

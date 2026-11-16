@@ -78,6 +78,10 @@ $code = !empty($coupons) ? reset($coupons)->coupon : '';
             </p>
         <?php endif; ?>
 
+        <?php if (\WPAffiliate\App\Services\CouponRules::enabled()) : ?>
+            <p class="rewards-panel__muted rewards-panel__exclusive"><?php esc_html_e('El código no se combina con otros cupones ni descuentos.', 'wp-affiliate'); ?></p>
+        <?php endif; ?>
+
         <div class="rewards-panel__share-grid">
             <?php if ($code) : ?>
                 <div class="rewards-panel__item">
@@ -110,7 +114,11 @@ $code = !empty($coupons) ? reset($coupons)->coupon : '';
                         <?php echo esc_html(sprintf(_n('Acabas de cambiarlo. Podrás volver a hacerlo dentro de %d hora.', 'Acabas de cambiarlo. Podrás volver a hacerlo dentro de %d horas.', $codeCooldown, 'wp-affiliate'), $codeCooldown)); ?>
                     </p>
                 <?php else : ?>
-                    <form method="post" class="rewards-panel__code-form" action="<?php echo esc_url(Rewards::url(['view' => $view])); ?>">
+                    <form method="post" class="rewards-panel__code-form" action="<?php echo esc_url(Rewards::url(['view' => $view])); ?>"
+                          data-rewards-confirm="<?php echo esc_attr(sprintf(__('Tu código %s y tu enlace actual dejarán de funcionar. Quien lo tenga ya no obtendrá el descuento ni te generará comisión. ¿Cambiarlo?', 'wp-affiliate'), strtoupper($code))); ?>">
+                        <p class="rewards-panel__warning">
+                            <?php echo esc_html(sprintf(__('Al cambiarlo, %s y tu enlace actual dejarán de funcionar: quien los tenga ya no obtendrá el descuento ni te generará comisión.', 'wp-affiliate'), strtoupper($code))); ?>
+                        </p>
                         <label for="rewards-new-code" class="screen-reader-text"><?php esc_html_e('Nuevo código', 'wp-affiliate'); ?></label>
                         <div class="rewards-panel__code-row">
                             <input type="text" id="rewards-new-code" name="new_code" class="input-text rewards-panel__code-input"
@@ -126,7 +134,7 @@ $code = !empty($coupons) ? reset($coupons)->coupon : '';
                         <p class="rewards-panel__muted">
                             <?php
                             echo esc_html(sprintf(
-                                __('Entre %1$d y %2$d caracteres: letras, números o guiones. Tu enlace cambiará con él; el código y el enlace anteriores seguirán funcionando.', 'wp-affiliate'),
+                                __('Entre %1$d y %2$d caracteres: letras, números o guiones. Tu enlace cambiará con él.', 'wp-affiliate'),
                                 \WPAffiliate\App\Services\ReferralCodes::MIN_LENGTH,
                                 \WPAffiliate\App\Services\ReferralCodes::MAX_LENGTH
                             ));
