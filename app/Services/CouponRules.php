@@ -12,6 +12,8 @@ defined('ABSPATH') or exit;
  * - Ni con otro codigo de afiliado: solo uno por pedido.
  * - Ni con el descuento por productos registrados (plugin WP Product Serials),
  *   que se desactiva mientras haya un codigo de afiliado en el carrito.
+ * - Ni con las reglas de Discount Rules (Flycart): ofertas, volumen, grupos
+ *   de clientes... no se aplican mientras haya un codigo de afiliado.
  *
  * Se puede desactivar en Ajustes («Código de afiliado exclusivo»).
  */
@@ -29,6 +31,10 @@ class CouponRules
 
         // Descuento por productos registrados (WP Product Serials).
         add_filter('ial_loyalty_exclude_product', [__CLASS__, 'excludeLoyalty'], 10, 1);
+
+        // Reglas de Discount Rules (Flycart): el filtro de producto de cada regla
+        // deja de pasar mientras haya un codigo de afiliado en el carrito.
+        add_filter('advanced_woo_discount_rules_filter_passed', [__CLASS__, 'excludeDiscountRules'], 99, 1);
     }
 
     public static function enabled()
@@ -149,6 +155,15 @@ class CouponRules
                 strtoupper($appliedCode)
             ), 'notice');
         }
+    }
+
+    public static function excludeDiscountRules($passed)
+    {
+        if (!$passed) {
+            return $passed;
+        }
+
+        return self::cartAffiliateCoupon() === '' ? $passed : false;
     }
 
     /**

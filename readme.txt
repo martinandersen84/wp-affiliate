@@ -65,7 +65,9 @@ mantenimiento desde 2025. Respecto al original:
   cambio cada 24 h, con confirmación). El enlace cambia con él y el código y el enlace
   anteriores dejan de funcionar.
 * Código de afiliado exclusivo (activable en Ajustes): no se combina con otros cupones,
-  con otro código de afiliado ni con el descuento por productos registrados.
+  con otro código de afiliado, con el descuento por productos registrados ni con las
+  reglas de Discount Rules.
+* Programas: se puede editar el nombre y el texto que ven sus afiliados en el panel.
 * Código y enlace como etiquetas con botón de copiar con icono; icono de regalo en el
   menú de Mi cuenta cuando el tema usa iconos en el menú.
 * Atribución: un pedido con el cupón del afiliado cuenta siempre, también si el cliente

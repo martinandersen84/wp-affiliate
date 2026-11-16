@@ -65,6 +65,8 @@ $rateTypes = [
                         ?>
                     </td>
                     <td class="wpaff-row-actions">
+                        <a href="<?php echo esc_url(Helper::url('programs', ['action' => 'edit', 'id' => $program->id])); ?>"><?php esc_html_e('Editar', 'wp-affiliate'); ?></a>
+                        <span class="wpaff-sep" aria-hidden="true">|</span>
                         <?php if ($deps['total'] > 0) : ?>
                             <span class="wpaff-muted" title="<?php echo esc_attr(sprintf(
                                 __('%1$d afiliados, %2$d comisiones, %3$d pedidos', 'wp-affiliate'),

@@ -157,7 +157,7 @@ $autoApprove = !empty($affiliate['general']['auto_approve_commission']);
                     <input type="checkbox" name="exclusive_coupon" value="1" <?php checked(\WPAffiliate\App\Services\CouponRules::enabled()); ?>>
                     <?php esc_html_e('El código de afiliado no se combina con ningún otro descuento', 'wp-affiliate'); ?>
                 </label>
-                <p class="description"><?php esc_html_e('Al poner un código de afiliado se quitan los demás cupones, no se admite otro cupón ni otro código de afiliado y no se aplica el descuento por productos registrados.', 'wp-affiliate'); ?></p>
+                <p class="description"><?php esc_html_e('Al poner un código de afiliado se quitan los demás cupones, no se admite otro cupón ni otro código de afiliado, y no se aplican el descuento por productos registrados ni las reglas de Discount Rules (ofertas, volumen, creadores...).', 'wp-affiliate'); ?></p>
             </td>
         </tr>
     </table>
