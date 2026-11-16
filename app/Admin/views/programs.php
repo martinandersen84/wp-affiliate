@@ -56,8 +56,8 @@ $rateTypes = [
                         if ($program->start_date || $program->end_date) {
                             printf(
                                 '%s → %s',
-                                esc_html($program->start_date ? Helper::formatDate($program->start_date) : '—'),
-                                esc_html($program->end_date ? Helper::formatDate($program->end_date) : '—')
+                                esc_html($program->start_date ? Helper::formatDate($program->start_date, false, false) : '—'),
+                                esc_html($program->end_date ? Helper::formatDate($program->end_date, false, false) : '—')
                             );
                         } else {
                             esc_html_e('Sin límite', 'wp-affiliate');

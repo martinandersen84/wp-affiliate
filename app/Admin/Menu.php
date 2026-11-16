@@ -142,7 +142,7 @@ class Menu
 
     public static function renderDashboard()
     {
-        self::open(__('WP Affiliate', 'wp-affiliate'));
+        self::open(__('WP Affiliate', 'wp-affiliate'), Helper::currencySwitcher(''));
 
         self::view('dashboard', [
             'summary'       => Data::dashboardSummary(),
@@ -180,7 +180,7 @@ class Menu
             return;
         }
 
-        self::open(__('Afiliados', 'wp-affiliate'));
+        self::open(__('Afiliados', 'wp-affiliate'), Helper::currencySwitcher('affiliates'));
 
         $filters = [
             'status' => Helper::getParam('status'),
@@ -299,7 +299,7 @@ class Menu
     {
         $tab = Helper::getParam('tab', 'pending');
 
-        self::open(__('Pagos', 'wp-affiliate'));
+        self::open(__('Pagos', 'wp-affiliate'), $tab === 'pending' ? Helper::currencySwitcher('payouts') : '');
 
         $tabs = [
             'pending' => __('Saldos pendientes', 'wp-affiliate'),

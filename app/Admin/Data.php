@@ -90,6 +90,45 @@ class Data
     /**
      * Afiliados con mas comisiones aprobadas.
      */
+    /**
+     * Divisas con movimientos: pedidos, comisiones o saldos.
+     */
+    public static function currenciesInUse()
+    {
+        global $wpdb;
+
+        static $cache = null;
+
+        if ($cache !== null) {
+            return $cache;
+        }
+
+        $orders = Order::getTableName();
+        $commissions = CommissionEarning::getTableName();
+        $transactions = Transaction::getTableName();
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- nombres de tabla internos
+        $list = $wpdb->get_col("SELECT currency FROM `{$orders}` UNION SELECT commission_currency FROM `{$commissions}` UNION SELECT currency FROM `{$transactions}`");
+
+        $list = array_values(array_unique(array_filter(array_map('strtoupper', (array)$list))));
+
+        $default = get_woocommerce_currency();
+
+        if (!in_array($default, $list, true)) {
+            array_unshift($list, $default);
+        }
+
+        usort($list, function ($a, $b) use ($default) {
+            if ($a === $default) return -1;
+            if ($b === $default) return 1;
+            return strcmp($a, $b);
+        });
+
+        $cache = $list;
+
+        return $cache;
+    }
+
     public static function topAffiliates($limit = 5)
     {
         $commissionTbl = CommissionEarning::getTableName();
@@ -103,6 +142,7 @@ class Data
             ->leftJoin("{$affiliateTbl}", "{$affiliateTbl}.id = {$commissionTbl}.affiliate_id")
             ->leftJoin("{$memberTbl}", "{$memberTbl}.id = {$affiliateTbl}.member_id")
             ->where("{$commissionTbl}.status = %s", [CommissionEarning::APPROVED])
+            ->where("{$commissionTbl}.commission_currency = %s", [Functions::getSelectedCurrency()])
             ->groupBy("{$affiliateTbl}.id")
             ->orderBy('total', 'DESC')
             ->limit($limit)

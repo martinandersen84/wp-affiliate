@@ -70,7 +70,7 @@ class Order extends Model
             'calculated_total_amount' => $totalPrice,
             'medium' => $medium ?? 'link',
             'recurring_parent_id' => $recurring_order_id ?: null,
-            'ordered_at' => Functions::getWcTime($order->get_date_created()->format('Y-m-d h:i:s')),
+            'ordered_at' => $order->get_date_created() ? $order->get_date_created()->date('Y-m-d H:i:s') : Functions::currentUTCTime(),
             'order_status' => $order->get_status(),
             'created_at' => Functions::currentUTCTime(),
             'updated_at' => Functions::currentUTCTime(),
@@ -90,7 +90,8 @@ class Order extends Model
         $rowsUpdated = Order::query()->update([
             'woo_order_id' => $order->get_id(),
             'currency' => $order->get_currency(),
-            'total_amount' => $totalPrice,
+            'total_amount' => $order->get_total(),
+            'calculated_total_amount' => $totalPrice,
             'order_status' => $order->get_status(),
             'updated_at' => Functions::currentUTCTime(),
         ], ['id' => $wpaffOrder->id]);

@@ -2,7 +2,7 @@
 
 /**
  * Plugin Name:          WP Affiliate
- * Plugin URI:           https://github.com/ideaalab/wp-affiliate
+ * Plugin URI:           https://github.com/martinandersen84/wp-affiliate
  * Description:          Marketing de afiliados para WooCommerce: seguimiento por enlace y cupón, comisiones, pagos y programas.
  * Version:              0.1.1
  * Requires at least:    5.9

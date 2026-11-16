@@ -137,7 +137,7 @@ class CommissionTierController
             $value = $count->sales_count;
         } else if ($based_on == 'total_sales_amount') {
             $count = Order::query()
-                ->select('sum(total_amount) as sales_amount')
+                ->select('sum(calculated_total_amount) as sales_amount')
                 ->where("affiliate_id = $affiliateId")
                 ->where("currency = %s", [$currency])
                 ->where("created_at <= %s", [$wpaffOrder->created_at])

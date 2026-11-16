@@ -221,7 +221,12 @@ class Migrator
             $log[] = sprintf(__('%d tareas programadas reasignadas al nuevo hook', 'wp-affiliate'), $rescheduled);
         }
 
-        // 7. Las URLs del panel del afiliado cambian de slug.
+        // 7. Corregir fechas y totales heredados del plugin anterior.
+        delete_option(\WPAffiliate\App\Services\DataRepair::OPTION);
+        $repaired = \WPAffiliate\App\Services\DataRepair::run();
+        $log[] = sprintf(__('%d pedidos revisados (fechas y totales)', 'wp-affiliate'), $repaired);
+
+        // 8. Las URLs del panel del afiliado cambian de slug.
         flush_rewrite_rules(false);
 
         delete_transient('wpaff_has_legacy_data');

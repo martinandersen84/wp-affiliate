@@ -169,3 +169,9 @@
     border-top: 0;
     padding-top: 0;
 }
+
+/* Selector de divisa */
+.wpaff-currency{display:inline-flex;margin-left:12px;vertical-align:middle;border:1px solid #c3c4c7;border-radius:4px;overflow:hidden}
+.wpaff-currency__item{padding:3px 10px;text-decoration:none;color:#50575e;font-size:12px;line-height:20px}
+.wpaff-currency__item+.wpaff-currency__item{border-left:1px solid #c3c4c7}
+.wpaff-currency__item.is-active{background:#2271b1;color:#fff}

@@ -4,6 +4,8 @@ namespace WPAffiliate\App;
 
 defined("ABSPATH") or exit;
 
+use WPAffiliate\App\Services\DataRepair;
+
 class Setup
 {
     /**
@@ -69,6 +71,10 @@ class Setup
 
             static::runMigration();
             update_option('wpaff_current_version', WPAFF_VERSION);
+        }
+
+        if (is_admin()) {
+            DataRepair::maybeRun();
         }
     }
 
