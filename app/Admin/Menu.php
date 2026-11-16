@@ -144,10 +144,15 @@ class Menu
     {
         self::open(__('WP Affiliate', 'wp-affiliate'), Helper::currencySwitcher(''));
 
+        [$pendingPayouts] = Payouts::listPending('', 1, 6);
+
         self::view('dashboard', [
-            'summary'       => Data::dashboardSummary(),
-            'topAffiliates' => Data::topAffiliates(5),
-            'recentOrders'  => Data::recentOrders(8),
+            'summary'        => Data::dashboardSummary(),
+            'activity'       => Data::recentActivity(),
+            'reviewQueue'    => Data::reviewQueue(8),
+            'pendingPayouts' => $pendingPayouts,
+            'topAffiliates'  => Data::topAffiliates(5),
+            'recentOrders'   => Data::recentOrders(6),
         ]);
 
         self::close();
@@ -424,6 +429,24 @@ class Menu
         exit;
     }
 
+    /**
+     * Vuelve a la pantalla desde la que se lanzo la accion (p. ej. el
+     * escritorio) si el formulario lo indica; si no, a la pagina por defecto.
+     */
+    private static function redirectBack($page, $args = [])
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- el nonce ya se ha comprobado en el handler
+        $return = isset($_POST['wpaff_return']) ? esc_url_raw(wp_unslash($_POST['wpaff_return'])) : '';
+        $return = $return ? wp_validate_redirect($return, '') : '';
+
+        if ($return && strpos($return, admin_url()) === 0) {
+            wp_safe_redirect($return);
+            exit;
+        }
+
+        self::redirect($page, $args);
+    }
+
     private static function handleRecordPayout()
     {
         Helper::checkNonce('wpaff_payout');
@@ -439,7 +462,7 @@ class Menu
 
         Helper::notice($msg, $ok ? 'success' : 'error');
 
-        self::redirect('payouts', ['tab' => $ok ? 'history' : 'pending']);
+        self::redirectBack('payouts', ['tab' => $ok ? 'history' : 'pending']);
     }
 
     private static function handleCreateCommission()
@@ -504,7 +527,7 @@ class Menu
 
         Helper::notice($msg, $ok ? 'success' : 'error');
 
-        self::redirect('commissions');
+        self::redirectBack('commissions');
     }
 
     private static function handleDeleteProgram()

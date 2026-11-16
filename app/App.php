@@ -28,6 +28,7 @@ class App extends Container
             Route::register();
 
             Admin\Menu::init();
+            Front\Rewards::init();
 
             static::registerShortCodes();
             do_action('wpaff_after_init');

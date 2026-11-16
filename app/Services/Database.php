@@ -28,7 +28,15 @@ class Database
 
     private $table;
 
-    private $query;
+    private $columns = null;
+    private $joins = [];
+    private $wheres = [];
+    private $groups = [];
+    private $havings = [];
+    private $orders = [];
+    private $limitValue = null;
+    private $offsetValue = null;
+    private $raw = null;
 
     public function __construct($table)
     {
@@ -39,16 +47,15 @@ class Database
 
     public function select($columns = '*')
     {
-        $this->query = "SELECT $columns FROM {$this->table}";
+        $this->columns = $columns;
         $this->singleKeyword['select'] = true;
         return $this;
     }
 
     /**
-     * Updated the where clause to prepare the query whenever the user given inputs.
-     * @param $condition
-     * @param $values
-     * @return $this
+     * Las clausulas se guardan por separado y se montan al ejecutar, de modo
+     * que el orden de las llamadas (where despues de orderBy, join despues de
+     * where...) ya no rompe la SQL.
      */
     public function where($condition, $values = [])
     {
@@ -60,12 +67,8 @@ class Database
             $this->select();
         }
 
-        if ($this->clauseAdded('where')) {
-            $this->query .= " AND $condition ";
-        } else {
-            $this->query .= " WHERE $condition ";
-            $this->singleKeyword['where'] = true;
-        }
+        $this->wheres[] = [empty($this->wheres) ? '' : 'AND', $condition];
+        $this->singleKeyword['where'] = true;
 
         return $this;
     }
@@ -80,11 +83,11 @@ class Database
             $this->select();
         }
 
-        if ($this->clauseAdded('where')) {
-            $this->query .= " OR $condition ";
-        } else {
+        if (empty($this->wheres)) {
             throw new \Exception('Where Clause Not Added');
         }
+
+        $this->wheres[] = ['OR', $condition];
 
         return $this;
     }
@@ -95,7 +98,7 @@ class Database
             $this->select();
         }
 
-        $this->query .= " $type JOIN $table ON $onCondition ";
+        $this->joins[] = "$type JOIN $table ON $onCondition";
         return $this;
     }
 
@@ -111,65 +114,100 @@ class Database
 
     public function orderBy($column, $direction = 'ASC')
     {
-        if (!$this->clauseAdded('orderBy')) {
-            $this->query .= " ORDER BY $column $direction ";
-            $this->singleKeyword['orderBy'] = true;
-        } else {
-            $this->query .= " $column $direction ";
-        }
+        $this->orders[] = "$column $direction";
+        $this->singleKeyword['orderBy'] = true;
         return $this;
     }
 
     public function having($sql)
     {
-        if (!$this->clauseAdded('having')) {
-            $this->query .= " having $sql ";
-            $this->singleKeyword['having'] = true;
-        } else {
-            $this->query .= " {$sql} ";
-        }
+        $this->havings[] = $sql;
+        $this->singleKeyword['having'] = true;
         return $this;
     }
 
     public function groupBy($column)
     {
-        if (!$this->clauseAdded('groupBy')) {
-            $this->query .= " GROUP BY $column ";
-            $this->singleKeyword['groupBy'] = true;
-        } else {
-            $this->query .= " , $column ";
-        }
+        $this->groups[] = $column;
+        $this->singleKeyword['groupBy'] = true;
 
         return $this;
     }
 
     public function limit($limit)
     {
-        $this->query .= $this->prepareQuery(" LIMIT %d ", [$limit]);
+        $this->limitValue = (int)$limit;
         return $this;
     }
 
     public function offset($offset)
     {
-        $this->query .= $this->prepareQuery(" OFFSET %d ", [$offset]);
+        $this->offsetValue = (int)$offset;
         return $this;
+    }
+
+    /**
+     * Monta la consulta SELECT a partir de las clausulas acumuladas.
+     */
+    public function buildQuery($withLimit = true)
+    {
+        if ($this->raw !== null) {
+            return $this->raw;
+        }
+
+        if ($this->columns === null) {
+            $this->select();
+        }
+
+        $sql = "SELECT {$this->columns} FROM {$this->table}";
+
+        if ($this->joins) {
+            $sql .= ' ' . implode(' ', $this->joins);
+        }
+
+        if ($this->wheres) {
+            $parts = [];
+
+            foreach ($this->wheres as [$bool, $condition]) {
+                $parts[] = trim($bool . ' ' . $condition);
+            }
+
+            $sql .= ' WHERE ' . implode(' ', $parts);
+        }
+
+        if ($this->groups) {
+            $sql .= ' GROUP BY ' . implode(', ', $this->groups);
+        }
+
+        if ($this->havings) {
+            $sql .= ' HAVING ' . implode(' AND ', $this->havings);
+        }
+
+        if ($this->orders) {
+            $sql .= ' ORDER BY ' . implode(', ', $this->orders);
+        }
+
+        if ($withLimit && $this->limitValue !== null) {
+            $sql .= ' LIMIT ' . (int)$this->limitValue;
+
+            if ($this->offsetValue !== null) {
+                $sql .= ' OFFSET ' . (int)$this->offsetValue;
+            }
+        }
+
+        return $sql;
     }
 
     public function get()
     {
-        if (is_null($this->query)) {
-            $this->select();
-        }
-
-        $results = $this->db->get_results($this->query);
-
+        $results = $this->db->get_results($this->buildQuery());
 
         return $this->processResults($results, 'get_results');
     }
 
     public function find($id)
     {
-        if (is_null($this->query)) {
+        if (!$this->hasClauses()) {
             $this->select()->where("id = %d", [$id]);
         }
 
@@ -180,7 +218,7 @@ class Database
     {
         $this->limit(1);
 
-        $results = $this->db->get_results($this->query);
+        $results = $this->db->get_results($this->buildQuery());
 
         if (is_iterable($results) && count($results) > 0) {
             $result = $results[0];
@@ -193,38 +231,33 @@ class Database
 
     public function first()
     {
-        if (is_null($this->query)) {
-            $this->select();
-        }
 
         return $this->getSingleRow();
     }
 
     public function firstOrFail()
     {
-        if (is_null($this->query)) {
-            $this->select();
-        }
+        $this->limit(1);
 
-        $row = $this->db->get_row($this->query);
+        $row = $this->db->get_row($this->buildQuery());
 
         return $this->processResults($row, 'get_row');
     }
 
     public function findOrFail($id)
     {
-        if (is_null($this->query)) {
-            $this->select()->where("id = $id");;
+        if (!$this->hasClauses()) {
+            $this->select()->where("id = %d", [$id]);
         }
 
-        $row = $this->db->get_row($this->query);
+        $row = $this->db->get_row($this->buildQuery());
 
         return $this->processResults($row, 'get_row');
     }
 
     public function findBy($key, $value)
     {
-        if (is_null($this->query)) {
+        if (!$this->hasClauses()) {
             $this->select()->where("{$key} = %s", [$value]);
         }
 
@@ -239,8 +272,16 @@ class Database
 
     public function rawQuery($sql)
     {
-        $this->query = $sql;
+        $this->raw = $sql;
         return $this;
+    }
+
+    /**
+     * Si ya se ha definido alguna parte de la consulta.
+     */
+    private function hasClauses()
+    {
+        return $this->raw !== null || $this->columns !== null || $this->wheres || $this->joins;
     }
 
     public function create($data)
@@ -272,7 +313,7 @@ class Database
 
     public function toSql($dump = true)
     {
-        return $this->query;
+        return $this->buildQuery();
     }
 
     public function dd()
@@ -302,7 +343,7 @@ class Database
      */
     public function count()
     {
-        $row = $this->db->get_row("SELECT COUNT(*) as count from ($this->query) as temp");
+        $row = $this->db->get_row('SELECT COUNT(*) as count from (' . $this->buildQuery(false) . ') as temp');
 
         $row = $this->processResults($row, 'get_row');
 

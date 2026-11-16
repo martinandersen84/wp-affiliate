@@ -15,6 +15,7 @@ use WPAffiliate\App\Helpers\Updater;
 $general   = $settings['general_settings'] ?? [];
 $affiliate = $settings['affiliate_settings'] ?? [];
 $emails    = $settings['email_settings'] ?? [];
+$account   = $settings['account_settings'] ?? [];
 
 $successStatuses = $affiliate['successful_order_status'] ?? ['processing', 'completed'];
 $failureStatuses = $affiliate['failure_order_status'] ?? ['cancelled', 'refunded'];
@@ -139,6 +140,34 @@ $autoApprove = !empty($affiliate['general']['auto_approve_commission']);
                     printf(
                         esc_html__('Ejemplo: %s', 'wp-affiliate'),
                         '<code>' . esc_html(home_url('/?' . ($affiliate['url_options']['url_variable'] ?? 'affiliate') . '=CODIGO')) . '</code>'
+                    );
+                    ?>
+                </p>
+            </td>
+        </tr>
+    </table>
+
+    <h2><?php esc_html_e('Panel del cliente', 'wp-affiliate'); ?></h2>
+
+    <table class="form-table" role="presentation">
+        <tr>
+            <th scope="row"><label for="account_label"><?php esc_html_e('Nombre de la pestaña', 'wp-affiliate'); ?></label></th>
+            <td>
+                <input type="text" name="account_label" id="account_label" class="regular-text"
+                       value="<?php echo esc_attr(\WPAffiliate\App\Front\Rewards::label()); ?>">
+                <p class="description"><?php esc_html_e('Así aparece en el menú de Mi cuenta.', 'wp-affiliate'); ?></p>
+            </td>
+        </tr>
+        <tr>
+            <th scope="row"><label for="account_endpoint"><?php esc_html_e('Dirección', 'wp-affiliate'); ?></label></th>
+            <td>
+                <input type="text" name="account_endpoint" id="account_endpoint" class="regular-text"
+                       value="<?php echo esc_attr(\WPAffiliate\App\Front\Rewards::slug()); ?>">
+                <p class="description">
+                    <?php
+                    printf(
+                        esc_html__('El panel queda en %s', 'wp-affiliate'),
+                        '<a href="' . esc_url(\WPAffiliate\App\Front\Rewards::url()) . '" target="_blank" rel="noopener"><code>' . esc_html(\WPAffiliate\App\Front\Rewards::url()) . '</code></a>'
                     );
                     ?>
                 </p>
