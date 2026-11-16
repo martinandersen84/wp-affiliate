@@ -2,6 +2,7 @@
 
 namespace WPAffiliate\App\Front;
 
+use WPAffiliate\App\Services\ReferralCodes;
 use WPAffiliate\App\Services\Settings;
 use WPAffiliate\Core\Models\Affiliate;
 
@@ -39,6 +40,8 @@ class Rewards
         add_action('init', [__CLASS__, 'maybeFlushRewrites'], 99);
         add_action('template_redirect', [__CLASS__, 'handleRequest']);
         add_action('wp_enqueue_scripts', [__CLASS__, 'enqueue']);
+        add_action('wp_head', [__CLASS__, 'menuIconStyle']);
+        add_action('wp_footer', [__CLASS__, 'menuIconScript']);
     }
 
     /* ------------------------------------------------------------------ */
@@ -57,6 +60,14 @@ class Rewards
         $label = trim((string)Settings::get('account_settings.label', ''));
 
         return apply_filters('wpaff_rewards_label', $label ?: __('Recompensas', 'wp-affiliate'));
+    }
+
+    /**
+     * Si el afiliado puede elegir su propio codigo desde el panel.
+     */
+    public static function allowCodeChange()
+    {
+        return (bool)apply_filters('wpaff_rewards_allow_code_change', Settings::get('account_settings.allow_code_change', true) !== false);
     }
 
     public static function url($args = [])
@@ -153,6 +164,13 @@ class Rewards
         }
 
         $affiliate = RewardsData::currentAffiliate();
+        $action = sanitize_key(wp_unslash($_POST['wpaff_rewards_action']));
+
+        if ($action === 'change_code') {
+            self::handleCodeChange($affiliate);
+
+            return;
+        }
 
         if (!$affiliate || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'] ?? '')), 'wpaff_rewards_details')) {
             wc_add_notice(__('No se han podido guardar los cambios. Vuelve a intentarlo.', 'wp-affiliate'), 'error');
@@ -175,6 +193,28 @@ class Rewards
 
         wc_add_notice(__('Datos de cobro guardados.', 'wp-affiliate'));
         wp_safe_redirect(self::url(['view' => 'details']));
+        exit;
+    }
+
+    private static function handleCodeChange($affiliate)
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- se verifica aqui
+        $nonce = sanitize_text_field(wp_unslash($_POST['_wpnonce'] ?? ''));
+        $back = self::url();
+
+        if (!$affiliate || $affiliate->status !== 'approved' || !self::allowCodeChange() || !wp_verify_nonce($nonce, 'wpaff_rewards_code')) {
+            wc_add_notice(__('No se ha podido cambiar el código. Vuelve a intentarlo.', 'wp-affiliate'), 'error');
+            wp_safe_redirect($back);
+            exit;
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        $code = sanitize_text_field(wp_unslash($_POST['new_code'] ?? ''));
+
+        [$ok, $message] = ReferralCodes::change($affiliate, $code);
+
+        wc_add_notice($message, $ok ? 'success' : 'error');
+        wp_safe_redirect($ok ? $back : add_query_arg('code', 'edit', $back));
         exit;
     }
 
@@ -238,6 +278,10 @@ class Rewards
             'coupons'      => $coupons,
             'terms'        => RewardsData::terms($affiliate, $coupons),
             'referralLink' => Affiliate::getReferralCodeURL($affiliate),
+            'canCustomize' => self::allowCodeChange(),
+            'codeCooldown' => ReferralCodes::hoursUntilNextChange($affiliate),
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            'openCustomize' => isset($_GET['code']) && $_GET['code'] === 'edit',
             'views'        => $views,
             'view'         => $view,
             'page'         => $page,
@@ -268,6 +312,79 @@ class Rewards
     /* ------------------------------------------------------------------ */
     /* Utilidades para las plantillas                                     */
     /* ------------------------------------------------------------------ */
+
+    /**
+     * Iconos SVG en linea (trazo, heredan color y tamaño del texto).
+     */
+    public static function icon($name)
+    {
+        $paths = [
+            'copy'  => '<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
+            'check' => '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+            'edit'  => '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+        ];
+
+        if (!isset($paths[$name])) {
+            return '';
+        }
+
+        return '<svg class="rewards-panel__svg rewards-panel__svg--' . esc_attr($name) . '" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[$name] . '</svg>';
+    }
+
+    public static function copyButton($target, $label)
+    {
+        printf(
+            '<button type="button" class="rewards-panel__icon-btn" data-rewards-copy="%1$s" aria-label="%2$s" title="%2$s">%3$s%4$s</button>',
+            esc_attr($target),
+            esc_attr($label),
+            self::icon('copy'), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            self::icon('check') // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        );
+    }
+
+    /**
+     * Icono del menu de Mi cuenta.
+     *
+     * Muchos temas (Uncode, Storefront...) pintan los iconos del menu con
+     * ::before y una fuente de iconos tipo Font Awesome. Solo si el tema lo
+     * hace se asigna el glifo del regalo; si no, no se toca nada.
+     */
+    public static function menuIconStyle()
+    {
+        if (!function_exists('is_account_page') || !is_account_page() || !is_user_logged_in()) {
+            return;
+        }
+
+        $glyph = apply_filters('wpaff_rewards_menu_icon', '\\f06b');
+        $selector = '.rewards-menu-icons .woocommerce-MyAccount-navigation-link--' . self::KEY . ' a::before';
+
+        echo '<style id="wpaff-rewards-menu">' . esc_html($selector) . '{content:"' . esc_html($glyph) . '"}</style>' . "\n";
+    }
+
+    public static function menuIconScript()
+    {
+        if (!function_exists('is_account_page') || !is_account_page() || !is_user_logged_in()) {
+            return;
+        }
+
+        $key = esc_js(self::KEY);
+        ?>
+        <script id="wpaff-rewards-menu-js">
+            (function () {
+                var nav = document.querySelector('.woocommerce-MyAccount-navigation');
+                if (!nav || !window.getComputedStyle) { return; }
+                var links = nav.querySelectorAll('li:not(.woocommerce-MyAccount-navigation-link--<?php echo $key; // phpcs:ignore ?>) a');
+                for (var i = 0; i < links.length; i++) {
+                    var c = getComputedStyle(links[i], '::before').content;
+                    if (c && c !== 'none' && c !== 'normal' && c !== '""') {
+                        document.documentElement.classList.add('rewards-menu-icons');
+                        return;
+                    }
+                }
+            })();
+        </script>
+        <?php
+    }
 
     public static function statusLabel($status)
     {

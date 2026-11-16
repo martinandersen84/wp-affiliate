@@ -104,7 +104,13 @@ class OrderPlacedController
             return;
         }
 
-        $affiliate = Affiliate::query()->findBy('referral_code', $affiliateReferralCode);
+        // El id guardado en el pedido manda: el codigo puede haber cambiado desde la compra.
+        $affiliateId = (int)$order->get_meta(Affiliate::ORDER_AFFILIATE_FOR, true);
+        $affiliate = $affiliateId ? Affiliate::query()->find($affiliateId) : null;
+
+        if (empty($affiliate)) {
+            $affiliate = \WPAffiliate\App\Services\ReferralCodes::findAffiliate($affiliateReferralCode);
+        }
 
         if (empty($affiliate)) {
             return;

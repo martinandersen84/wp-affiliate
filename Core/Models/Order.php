@@ -5,6 +5,7 @@ namespace WPAffiliate\Core\Models;
 defined("ABSPATH") or exit;
 
 use WPAffiliate\App\Helpers\Functions;
+use WPAffiliate\App\Services\ReferralCodes;
 use WPAffiliate\App\Helpers\WC;
 use WPAffiliate\App\Model;
 
@@ -103,41 +104,38 @@ class Order extends Model
         return false;
     }
 
+    /**
+     * Decide a que afiliado se atribuye un pedido.
+     *
+     * - Cupon de afiliado en el pedido: se atribuye siempre a su dueño, tambien
+     *   si el cliente ya habia comprado antes con el (el cliente lo ha elegido).
+     * - Solo enlace (cookie) sin cupon: se atribuye unicamente a clientes nuevos
+     *   de ese afiliado. Una compra posterior sin cupon no genera comision.
+     */
     public static function isNeedToTrackTheOrder($data, $order)
     {
         if (!empty($data['affiliate']) && !empty($data['medium'])) {
             return $data;
         }
 
-        $affiliate = null;
-        $medium = null;
+        $couponAffiliate = ReferralCodes::affiliateFromCoupons((array)$order->get_coupon_codes());
 
-        if ($referralCode = Functions::isAffiliateCookieSet()) {
-            $affiliate = Affiliate::query()->findBy('referral_code', $referralCode);
-            $medium = 'link';
-        } elseif ($coupon_id = Order::havingAffiliateCoupon($order)) {
-            $referralCode = wc_get_coupon_code_by_id($coupon_id);
-            if (empty($referralCode)) {
-                return [];
-            }
-
-            $affiliate = Affiliate::query()->findBy('referral_code', $referralCode);
-            $medium = 'coupon';
+        if ($couponAffiliate) {
+            return ['affiliate' => $couponAffiliate, 'medium' => 'coupon'];
         }
 
-        if (empty($affiliate) || empty($medium)) {
+        $referralCode = Functions::isAffiliateCookieSet();
+        $affiliate = $referralCode ? ReferralCodes::findAffiliate($referralCode) : null;
+
+        if (empty($affiliate)) {
             return [];
         }
 
         $data['affiliate'] = $affiliate;
-        $data['medium'] = $medium;
+        $data['medium'] = 'link';
 
-        //If the $affiliate present it should not have Previous order to track here. if it has previous order that means this order is may recursive,
-        // it will handled separately.
-
-        $email = $order->get_billing_email();
         $member = Member::query()
-            ->where("email = %s", [$email])
+            ->where("email = %s", [$order->get_billing_email()])
             ->where("type = %s", ['customer'])
             ->first();
 
@@ -145,32 +143,13 @@ class Order extends Model
             return $data;
         }
 
-        $customers = Customer::query()
+        $customer = Customer::query()
             ->where("member_id = %d", [$member->id])
             ->where("affiliate_id = %d", [$affiliate->id])
-            ->get();
-
-        if (!empty($customers)) {
-            return [];
-        }
-
-        $customer_ids = array_map(function ($customer) {
-            return $customer->id;
-        }, $customers);
-
-        if (!empty($customer_ids)) {
-            return [];
-        }
-
-        $customer_ids_str = implode("','", $customer_ids);
-
-        $previous_order = Order::query()
-            ->where("customer_id IN ('" . $customer_ids_str . "')")
-            ->where("affiliate_id = %d", [$affiliate->id])
-            ->orderBy('created_at', 'DESC')
             ->first();
 
-        if (!empty($previous_order)) {
+        // Cliente que ya compro con este afiliado y vuelve sin usar su codigo.
+        if (!empty($customer)) {
             return [];
         }
 

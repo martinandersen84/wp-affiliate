@@ -19,9 +19,11 @@ class CustomerController
             $referralCode = $request->get('referral_code');
             $landingUrl = $request->get('landing_url');
 
-            $affiliate = Affiliate::query()
-                ->where("referral_code = %s", [$referralCode])
-                ->first();
+            $affiliate = \WPAffiliate\App\Services\ReferralCodes::findAffiliate($referralCode);
+
+            if (empty($affiliate)) {
+                return Response::success(['message' => 'Unknown referral code']);
+            }
 
             Visit::query()->create([
                 'affiliate_id' => $affiliate->id,

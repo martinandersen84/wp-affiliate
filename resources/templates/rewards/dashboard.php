@@ -11,6 +11,9 @@
  * @var array  $coupons
  * @var array  $terms         program, earn, discount
  * @var string $referralLink
+ * @var bool   $canCustomize  El afiliado puede elegir su propio codigo.
+ * @var int    $codeCooldown  Horas que faltan para poder cambiarlo otra vez.
+ * @var bool   $openCustomize Abrir el formulario (tras un error).
  * @var array  $views
  * @var string $view
  * @var array  $rows
@@ -75,23 +78,64 @@ $code = !empty($coupons) ? reset($coupons)->coupon : '';
             </p>
         <?php endif; ?>
 
-        <?php if ($code) : ?>
-            <div class="rewards-panel__field">
-                <label for="rewards-code"><?php esc_html_e('Tu código', 'wp-affiliate'); ?></label>
-                <div class="rewards-panel__copy">
-                    <input type="text" id="rewards-code" class="input-text rewards-panel__code" value="<?php echo esc_attr(strtoupper($code)); ?>" readonly>
-                    <button type="button" class="button" data-rewards-copy="rewards-code"><?php esc_html_e('Copiar', 'wp-affiliate'); ?></button>
+        <div class="rewards-panel__share-grid">
+            <?php if ($code) : ?>
+                <div class="rewards-panel__item">
+                    <span class="rewards-panel__label" id="rewards-code-label"><?php esc_html_e('Tu código', 'wp-affiliate'); ?></span>
+                    <div class="rewards-panel__value">
+                        <span class="rewards-panel__chip rewards-panel__chip--code" id="rewards-code" aria-labelledby="rewards-code-label"><?php echo esc_html(strtoupper($code)); ?></span>
+                        <?php Rewards::copyButton('rewards-code', __('Copiar código', 'wp-affiliate')); ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <div class="rewards-panel__item">
+                <span class="rewards-panel__label" id="rewards-link-label"><?php esc_html_e('Tu enlace', 'wp-affiliate'); ?></span>
+                <div class="rewards-panel__value">
+                    <span class="rewards-panel__chip rewards-panel__chip--link" id="rewards-link" aria-labelledby="rewards-link-label"><?php echo esc_html($referralLink); ?></span>
+                    <?php Rewards::copyButton('rewards-link', __('Copiar enlace', 'wp-affiliate')); ?>
                 </div>
             </div>
-        <?php endif; ?>
-
-        <div class="rewards-panel__field">
-            <label for="rewards-link"><?php esc_html_e('Tu enlace', 'wp-affiliate'); ?></label>
-            <div class="rewards-panel__copy">
-                <input type="text" id="rewards-link" class="input-text" value="<?php echo esc_attr($referralLink); ?>" readonly>
-                <button type="button" class="button" data-rewards-copy="rewards-link"><?php esc_html_e('Copiar', 'wp-affiliate'); ?></button>
-            </div>
         </div>
+
+        <?php if ($code && $canCustomize) : ?>
+            <details class="rewards-panel__customize"<?php echo $openCustomize ? ' open' : ''; ?>>
+                <summary>
+                    <?php echo Rewards::icon('edit'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG interno ?>
+                    <span><?php esc_html_e('Personalizar mi código', 'wp-affiliate'); ?></span>
+                </summary>
+
+                <?php if ($codeCooldown > 0) : ?>
+                    <p class="rewards-panel__muted">
+                        <?php echo esc_html(sprintf(_n('Acabas de cambiarlo. Podrás volver a hacerlo dentro de %d hora.', 'Acabas de cambiarlo. Podrás volver a hacerlo dentro de %d horas.', $codeCooldown, 'wp-affiliate'), $codeCooldown)); ?>
+                    </p>
+                <?php else : ?>
+                    <form method="post" class="rewards-panel__code-form" action="<?php echo esc_url(Rewards::url(['view' => $view])); ?>">
+                        <label for="rewards-new-code" class="screen-reader-text"><?php esc_html_e('Nuevo código', 'wp-affiliate'); ?></label>
+                        <div class="rewards-panel__code-row">
+                            <input type="text" id="rewards-new-code" name="new_code" class="input-text rewards-panel__code-input"
+                                   value="<?php echo esc_attr(strtoupper($code)); ?>"
+                                   minlength="<?php echo esc_attr(\WPAffiliate\App\Services\ReferralCodes::MIN_LENGTH); ?>"
+                                   maxlength="<?php echo esc_attr(\WPAffiliate\App\Services\ReferralCodes::MAX_LENGTH); ?>"
+                                   pattern="[A-Za-z0-9][A-Za-z0-9\-]*[A-Za-z0-9]"
+                                   autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                            <?php wp_nonce_field('wpaff_rewards_code'); ?>
+                            <input type="hidden" name="wpaff_rewards_action" value="change_code">
+                            <button type="submit" class="button"><?php esc_html_e('Guardar código', 'wp-affiliate'); ?></button>
+                        </div>
+                        <p class="rewards-panel__muted">
+                            <?php
+                            echo esc_html(sprintf(
+                                __('Entre %1$d y %2$d caracteres: letras, números o guiones. Tu enlace cambiará con él; el código y el enlace anteriores seguirán funcionando.', 'wp-affiliate'),
+                                \WPAffiliate\App\Services\ReferralCodes::MIN_LENGTH,
+                                \WPAffiliate\App\Services\ReferralCodes::MAX_LENGTH
+                            ));
+                            ?>
+                        </p>
+                    </form>
+                <?php endif; ?>
+            </details>
+        <?php endif; ?>
 
         <?php if (count($coupons) > 1) : ?>
             <p class="rewards-panel__muted">

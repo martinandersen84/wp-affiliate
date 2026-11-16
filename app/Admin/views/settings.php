@@ -173,6 +173,16 @@ $autoApprove = !empty($affiliate['general']['auto_approve_commission']);
                 </p>
             </td>
         </tr>
+        <tr>
+            <th scope="row"><?php esc_html_e('Código personalizado', 'wp-affiliate'); ?></th>
+            <td>
+                <label>
+                    <input type="checkbox" name="account_allow_code_change" value="1" <?php checked(\WPAffiliate\App\Front\Rewards::allowCodeChange()); ?>>
+                    <?php esc_html_e('Los afiliados pueden elegir su propio código de descuento desde el panel', 'wp-affiliate'); ?>
+                </label>
+                <p class="description"><?php esc_html_e('El enlace cambia con el código. Los códigos y enlaces anteriores siguen funcionando para ese afiliado. Un cambio cada 24 horas como máximo.', 'wp-affiliate'); ?></p>
+            </td>
+        </tr>
     </table>
 
     <h2><?php esc_html_e('Registro de afiliados', 'wp-affiliate'); ?></h2>

@@ -103,6 +103,7 @@ class SettingsForm
         }
 
         $existing['label'] = $label ?: __('Recompensas', 'wp-affiliate');
+        $existing['allow_code_change'] = !empty($post['account_allow_code_change']);
         $existing['endpoint'] = $endpoint ?: 'recompensas';
 
         return $existing;

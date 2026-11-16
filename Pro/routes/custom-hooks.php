@@ -16,7 +16,8 @@ $store_front_hooks = [
         'wpaff_get_commission_details_for_rule_based_type' => ['callable' => [RulesHelper::class, 'calculateCommissions'], 'priority' => 10, 'accepted_args' => 4],
         'wpaff_get_pro_recursive_data_to_store' => ['callable' => [CommissionTierController::class, 'getProRecursiveData'], 'priority' => 10, 'accepted_args' => 2],
         'wpaff_get_tier_based_commission_tier_options' => ['callable' => [CommissionTierController::class, 'getTierBasedCommissionOptions'], 'priority' => 10, 'accepted_args' => 2],
-        'wpaff_track_affiliate_order' => ['callable' => [OrderController::class, 'isRecurringOrder'], 'priority' => 11, 'accepted_args' => 2],
+        // Sin atribucion automatica de compras posteriores: solo cuenta si el
+        // cliente vuelve a usar el codigo del afiliado (ver Order::isNeedToTrackTheOrder).
         'wpaff_get_active_rules_count' => ['callable' => [Rules::class, 'getActiveRulesCount'], 'priority' => 11, 'accepted_args' => 2],
         'wpaff_calculate_bonus_from_rules' => ['callable' => [RulesHelper::class, 'calculateBonusCommission'], 'priority' => 11, 'accepted_args' => 4],
         'wpaff_get_shortcodes_classes' => ['callable' => [ShortCodes::class, 'getShortCodes'], 'priority' => 10, 'accepted_args' => 2],

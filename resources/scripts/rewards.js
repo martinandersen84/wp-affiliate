@@ -1,23 +1,43 @@
 (function () {
     'use strict';
 
-    var label = (window.wpaffRewards && window.wpaffRewards.copied) || 'Copiado';
+    var copiedLabel = (window.wpaffRewards && window.wpaffRewards.copied) || 'Copiado';
+    var live;
 
-    function copy(field) {
-        var value = field.value || field.textContent || '';
-
-        if (navigator.clipboard && window.isSecureContext) {
-            return navigator.clipboard.writeText(value);
+    function announce(text) {
+        if (!live) {
+            live = document.createElement('span');
+            live.className = 'rewards-panel__live';
+            live.setAttribute('aria-live', 'polite');
+            document.body.appendChild(live);
         }
 
+        live.textContent = '';
+        setTimeout(function () { live.textContent = text; }, 30);
+    }
+
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+        }
+
+        // Sitios sin HTTPS: copia clasica con un campo temporal.
         return new Promise(function (resolve, reject) {
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+
             try {
-                field.focus();
-                field.select();
                 document.execCommand('copy') ? resolve() : reject();
             } catch (e) {
                 reject(e);
             }
+
+            document.body.removeChild(area);
         });
     }
 
@@ -28,30 +48,42 @@
             return;
         }
 
-        var field = document.getElementById(button.getAttribute('data-rewards-copy'));
+        var source = document.getElementById(button.getAttribute('data-rewards-copy'));
 
-        if (!field) {
+        if (!source) {
             return;
         }
 
         event.preventDefault();
 
-        copy(field).then(function () {
-            if (!button.dataset.label) {
-                button.dataset.label = button.textContent;
-            }
+        var text = (source.value || source.textContent || '').trim();
 
-            button.textContent = label;
+        copyText(text).then(function () {
             button.classList.add('is-copied');
+            announce(copiedLabel);
 
             clearTimeout(button._rewardsTimer);
             button._rewardsTimer = setTimeout(function () {
-                button.textContent = button.dataset.label;
                 button.classList.remove('is-copied');
-            }, 1600);
+            }, 1800);
         }, function () {
-            field.focus();
-            field.select();
+            var range = document.createRange();
+            range.selectNodeContents(source);
+            var selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
         });
+    });
+
+    // El codigo nuevo se escribe en mayusculas y sin espacios.
+    document.addEventListener('input', function (event) {
+        if (!event.target.matches || !event.target.matches('.rewards-panel__code-input')) {
+            return;
+        }
+
+        var field = event.target;
+        var pos = field.selectionStart;
+        field.value = field.value.toUpperCase().replace(/\s+/g, '-').replace(/[^A-Z0-9\-]/g, '');
+        field.setSelectionRange(pos, pos);
     });
 })();

@@ -90,40 +90,165 @@
     content: " ";
 }
 
-.rewards-panel__field + .rewards-panel__field {
-    margin-top: .85em;
+.rewards-panel__share-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 1em 1.5em;
 }
 
-.rewards-panel__field > label {
+.rewards-panel__item {
+    min-width: 0;
+}
+
+.rewards-panel__item > .rewards-panel__label {
+    margin-bottom: .35em;
+}
+
+.rewards-panel__value {
+    display: flex;
+    align-items: center;
+    gap: .5em;
+    min-width: 0;
+}
+
+.rewards-panel__chip {
+    display: inline-block;
+    min-width: 0;
+    max-width: 100%;
+    padding: .45em .8em;
+    border: 1px dashed var(--rewards-line);
+    border-radius: var(--rewards-radius);
+    background: var(--rewards-soft);
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    user-select: all;
+    -webkit-user-select: all;
+}
+
+.rewards-panel__chip--code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 600;
+    letter-spacing: .08em;
+}
+
+.rewards-panel__chip--link {
+    flex: 1 1 auto;
+    font-size: .9em;
+}
+
+/* Boton de icono: se neutralizan los estilos de boton del tema. */
+.rewards-panel .rewards-panel__icon-btn {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35em;
+    height: 2.35em;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--rewards-line);
+    border-radius: var(--rewards-radius);
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    line-height: 1;
+    text-transform: none;
+    letter-spacing: 0;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.rewards-panel .rewards-panel__icon-btn:hover,
+.rewards-panel .rewards-panel__icon-btn:focus-visible {
+    background: var(--rewards-soft);
+    border-color: currentColor;
+}
+
+.rewards-panel__icon-btn .rewards-panel__svg--check,
+.rewards-panel__icon-btn.is-copied .rewards-panel__svg--copy {
+    display: none;
+}
+
+.rewards-panel__icon-btn.is-copied .rewards-panel__svg--check {
     display: block;
-    font-size: .85em;
-    opacity: .75;
-    margin-bottom: .3em;
 }
 
-.rewards-panel__copy {
+.rewards-panel .rewards-panel__icon-btn.is-copied {
+    color: var(--rewards-ok);
+    border-color: currentColor;
+}
+
+.rewards-panel__svg {
+    display: block;
+    width: 1.1em;
+    height: 1.1em;
+}
+
+.rewards-panel__customize {
+    margin-top: 1em;
+}
+
+.rewards-panel__customize summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    cursor: pointer;
+    font-size: .9em;
+    opacity: .8;
+    list-style: none;
+}
+
+.rewards-panel__customize summary::-webkit-details-marker {
+    display: none;
+}
+
+.rewards-panel__customize summary:hover,
+.rewards-panel__customize[open] summary {
+    opacity: 1;
+}
+
+.rewards-panel__code-form {
+    margin-top: .75em;
+}
+
+.rewards-panel__code-row {
     display: flex;
     gap: .5em;
     align-items: stretch;
+    max-width: 28em;
 }
 
-.rewards-panel__copy input {
+.rewards-panel__code-row .rewards-panel__code-input {
     flex: 1 1 auto;
     min-width: 0;
     margin: 0 !important;
-    width: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .06em;
+    text-transform: uppercase;
 }
 
-.rewards-panel__copy .button {
+.rewards-panel__code-row .button {
     flex: 0 0 auto;
     margin: 0;
-    white-space: nowrap;
 }
 
-.rewards-panel__code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    letter-spacing: .08em;
-    font-weight: 600;
+.rewards-panel__code-form .rewards-panel__muted {
+    margin-top: .5em;
+}
+
+.rewards-panel__live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
 }
 
 .rewards-panel__tabs {
@@ -200,9 +325,6 @@
     margin-top: .35em;
 }
 
-[data-rewards-copy].is-copied {
-    opacity: .85;
-}
 
 @media (max-width: 600px) {
     .rewards-panel__stats {
@@ -220,5 +342,9 @@
 
     .rewards-panel__card {
         padding: 1em;
+    }
+
+    .rewards-panel__share-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
