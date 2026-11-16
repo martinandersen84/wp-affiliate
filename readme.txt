@@ -4,7 +4,7 @@ Tags: woocommerce, affiliate, comisiones, cupones, marketing
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.3
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,6 +45,34 @@ mantenimiento desde 2025. Respecto al original:
 4. Revisa **WP Affiliate → Ajustes**, en particular la aprobación automática de comisiones.
 
 == Changelog ==
+
+= 0.2.0 =
+* Nueva pestaña «Recompensas» en Mi cuenta, nativa de WooCommerce: hereda el estilo
+  del tema, sin Font Awesome ni el CSS de Relay. Panel con saldo, código y enlace con
+  botón de copiar, actividad, pagos y datos de cobro. Nombre y dirección configurables
+  en Ajustes; el enlace antiguo /wp-affiliate/ redirige al nuevo. Plantillas
+  sobrescribibles desde el tema en wp-affiliate/rewards/.
+* Escritorio de administración renovado: cola «Para revisar» para aprobar o rechazar en
+  un clic, pagos pendientes con registro directo, ventas de 30 días y pagado del año.
+* Importes en la divisa real de cada comisión (el conmutador de divisas ya no cambia
+  USD por €) y selector de divisa en escritorio, afiliados y pagos.
+* Fechas guardadas en UTC y mostradas en la hora del sitio; el total del pedido ya no se
+  sobrescribe con la base comisionable. Reparación automática de los datos existentes.
+* Corregidos los filtros de los listados (comisiones, afiliados, pedidos, pagos) y la
+  lista de programas, que salían vacíos.
+* Actualizaciones desde github.com/martinandersen84/wp-affiliate.
+* El afiliado puede elegir su propio código desde el panel (activable en Ajustes, un
+  cambio cada 24 h, con confirmación). El enlace cambia con él y el código y el enlace
+  anteriores dejan de funcionar.
+* Código de afiliado exclusivo (activable en Ajustes): no se combina con otros cupones,
+  con otro código de afiliado, con el descuento por productos registrados ni con las
+  reglas de Discount Rules.
+* Programas: se puede editar el nombre y el texto que ven sus afiliados en el panel.
+* Código y enlace como etiquetas con botón de copiar con icono; icono de regalo en el
+  menú de Mi cuenta cuando el tema usa iconos en el menú.
+* Atribución: un pedido con el cupón del afiliado cuenta siempre, también si el cliente
+  ya había comprado antes con él. Sin cupón, solo cuenta la primera compra que llega por
+  enlace; se elimina la atribución automática de compras «recurrentes».
 
 = 0.1.1 =
 * El token de GitHub para las actualizaciones se puede configurar desde Ajustes, sin

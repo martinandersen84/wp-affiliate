@@ -17,7 +17,7 @@ class Updater
     /**
      * Repositorio del que se descargan las actualizaciones.
      */
-    const REPOSITORY = 'https://github.com/ideaalab/wp-affiliate/';
+    const REPOSITORY = 'https://github.com/martinandersen84/wp-affiliate/';
 
     /**
      * Rama estable.

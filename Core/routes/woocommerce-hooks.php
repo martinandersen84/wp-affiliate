@@ -13,7 +13,6 @@ use WPAffiliate\Core\Controllers\StoreFront\OrderPlacedController;
 $store_front_hooks = [
     'actions' => [
         //define your woocommerce actions and filters here
-        'init' => ['callable' => [AccountController::class, 'registerAffiliateEndPoint'], 'priority' => 10, 'accepted_args' => 1],
 
         'woocommerce_checkout_update_order_meta' => ['callable' => [OrderPlacedController::class, 'orderCreated'], 'priority' => 10, 'accepted_args' => 2],
         'woocommerce_store_api_checkout_update_order_meta' => ['callable' => [OrderPlacedController::class, 'orderCreatedFromBlockCheckout'], 'priority' => 10, 'accepted_args' => 1],
@@ -31,13 +30,11 @@ $store_front_hooks = [
                 ['callable' => [CartController::class, 'removeInvalidCoupons'], 'priority' => 11, 'accepted_args' => 1],
             ];
         },
-        //Click Save Changes in General Permalink Settings to Reflect
-        'woocommerce_account_wp-affiliate_endpoint' => ['callable' => [AccountController::class, 'registerAffiliateEndpointContent'], 'priority' => 10, 'accepted_args' => 1],
+        // La pestaña de Mi cuenta la gestiona App\Front\Rewards.
     ],
 
 
     'filters' => [
-        'woocommerce_account_menu_items' => ['callable' => [AccountController::class, 'addAffiliateMenu'], 'priority' => 10, 'accepted_args' => 1],
     ],
 ];
 

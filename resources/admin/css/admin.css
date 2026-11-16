@@ -1,55 +1,203 @@
 /* WP Affiliate - panel de administracion */
 
+.wpaff-wrap {
+    --wpaff-line: #e2e4e7;
+    --wpaff-soft: #f6f7f7;
+    --wpaff-muted: #646970;
+    --wpaff-radius: 8px;
+}
+
 .wpaff-wrap .wpaff-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-    margin: 20px 0;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
 }
 
 .wpaff-card {
     display: block;
-    padding: 18px 20px;
+    padding: 16px 18px;
     background: #fff;
-    border: 1px solid #dcdcde;
-    border-left-width: 4px;
-    border-radius: 4px;
+    border: 1px solid var(--wpaff-line);
+    border-radius: var(--wpaff-radius);
     text-decoration: none;
     color: inherit;
-    box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+    transition: border-color .15s ease;
 }
 
-.wpaff-card:hover {
-    box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+.wpaff-card:hover,
+.wpaff-card:focus {
+    border-color: #8c8f94;
     color: inherit;
+    box-shadow: none;
 }
-
-.wpaff-card--warning { border-left-color: #dba617; }
-.wpaff-card--success { border-left-color: #00a32a; }
-.wpaff-card--info    { border-left-color: #2271b1; }
-.wpaff-card--neutral { border-left-color: #c3c4c7; }
 
 .wpaff-card__label {
-    display: block;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    color: #646970;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--wpaff-muted);
 }
+
+.wpaff-card__label::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #c3c4c7;
+}
+
+.wpaff-card--warning .wpaff-card__label::before { background: #dba617; }
+.wpaff-card--success .wpaff-card__label::before { background: #00a32a; }
+.wpaff-card--info .wpaff-card__label::before    { background: #2271b1; }
 
 .wpaff-card__value {
     display: block;
-    margin: 6px 0 2px;
-    font-size: 24px;
+    margin: 8px 0 2px;
+    font-size: 26px;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
 }
 
 .wpaff-card__meta {
     display: block;
     font-size: 12px;
-    color: #646970;
+    color: var(--wpaff-muted);
 }
+
+/* Paneles del escritorio */
+.wpaff-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.wpaff-panel {
+    background: #fff;
+    border: 1px solid var(--wpaff-line);
+    border-radius: var(--wpaff-radius);
+    padding: 4px 18px 8px;
+}
+
+.wpaff-panel__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0 6px;
+}
+
+.wpaff-panel__head h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.wpaff-panel__head a {
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.wpaff-panel__foot {
+    margin: 10px 0 6px;
+}
+
+.wpaff-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.wpaff-table td {
+    padding: 10px 0;
+    border-top: 1px solid var(--wpaff-line);
+    vertical-align: middle;
+}
+
+.wpaff-table td + td {
+    padding-left: 12px;
+}
+
+.wpaff-table tr:first-child td {
+    border-top: 0;
+}
+
+.wpaff-table .wpaff-muted {
+    display: block;
+    margin-top: 2px;
+}
+
+.wpaff-strong {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.wpaff-actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.wpaff-actions form {
+    display: inline;
+}
+
+.wpaff-icon-button.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 28px;
+    padding: 0;
+    color: #00a32a;
+    border-color: #c3c4c7;
+}
+
+.wpaff-icon-button.button:hover {
+    border-color: #00a32a;
+    color: #007a1f;
+}
+
+.wpaff-icon-button--danger.button {
+    color: #b32d2e;
+}
+
+.wpaff-icon-button--danger.button:hover {
+    border-color: #b32d2e;
+    color: #8a1f11;
+}
+
+.wpaff-empty {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 14px;
+    color: var(--wpaff-muted);
+}
+
+.wpaff-empty .dashicons {
+    color: #00a32a;
+}
+
+.wpaff-order-status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 1.6;
+    background: #f0f0f1;
+    color: #3c434a;
+    white-space: nowrap;
+}
+
+.wpaff-order-status--completed  { background: #ddf6e3; color: #005c1f; }
+.wpaff-order-status--processing { background: #dfe9f5; color: #14487f; }
+.wpaff-order-status--on-hold    { background: #fcf3d7; color: #8a6100; }
+.wpaff-order-status--cancelled,
+.wpaff-order-status--refunded,
+.wpaff-order-status--failed     { background: #fbe3e4; color: #8a1f11; }
 
 .wpaff-columns {
     display: grid;
@@ -65,6 +213,8 @@
 
 .wpaff-num {
     text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .wpaff-col-id {
@@ -168,4 +318,21 @@
 .wpaff-form h2:first-of-type {
     border-top: 0;
     padding-top: 0;
+}
+
+/* Selector de divisa */
+.wpaff-currency{display:inline-flex;margin-left:12px;vertical-align:middle;border:1px solid #c3c4c7;border-radius:4px;overflow:hidden}
+.wpaff-currency__item{padding:3px 10px;text-decoration:none;color:#50575e;font-size:12px;line-height:20px}
+.wpaff-currency__item+.wpaff-currency__item{border-left:1px solid #c3c4c7}
+.wpaff-currency__item.is-active{background:#2271b1;color:#fff}
+
+@media (max-width: 1100px) {
+    .wpaff-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.wpaff-sep {
+    margin: 0 6px;
+    color: #c3c4c7;
 }

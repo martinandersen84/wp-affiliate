@@ -25,6 +25,7 @@ class SettingsForm
             $settings['general_settings']   = self::generalSettings($post, $settings['general_settings'] ?? []);
             $settings['affiliate_settings'] = self::affiliateSettings($post, $settings['affiliate_settings'] ?? []);
             $settings['email_settings']     = self::emailSettings($post, $settings['email_settings'] ?? []);
+            $settings['account_settings']   = self::accountSettings($post, $settings['account_settings'] ?? []);
 
             update_option('wpaff_plugin_settings', wp_json_encode($settings));
 
@@ -70,6 +71,9 @@ class SettingsForm
         $defaultProgram = (int)self::value($post, 'default_program_id', 0);
         $existing['general']['default_program_id'] = $defaultProgram ?: null;
 
+        // El codigo de afiliado no se combina con otros descuentos.
+        $existing['general']['exclusive_coupon'] = !empty($post['exclusive_coupon']);
+
         // Aprobacion automatica de comisiones.
         $existing['general']['auto_approve_commission'] = !empty($post['auto_approve_commission']);
         $existing['general']['auto_approve_delay_in_days'] = max(0, (int)self::value($post, 'auto_approve_delay_in_days', 0));
@@ -85,6 +89,25 @@ class SettingsForm
 
         $existing['successful_order_status'] = array_values(array_map('sanitize_key', $successful));
         $existing['failure_order_status'] = array_values(array_map('sanitize_key', $failure));
+
+        return $existing;
+    }
+
+    private static function accountSettings(array $post, array $existing)
+    {
+        $label = trim(sanitize_text_field(self::value($post, 'account_label', '')));
+        $endpoint = sanitize_title(self::value($post, 'account_endpoint', ''));
+
+        // No puede chocar con los endpoints de WooCommerce.
+        $reserved = ['orders', 'view-order', 'downloads', 'edit-account', 'edit-address', 'payment-methods', 'lost-password', 'customer-logout', 'add-payment-method'];
+
+        if (in_array($endpoint, $reserved, true)) {
+            $endpoint = '';
+        }
+
+        $existing['label'] = $label ?: __('Recompensas', 'wp-affiliate');
+        $existing['allow_code_change'] = !empty($post['account_allow_code_change']);
+        $existing['endpoint'] = $endpoint ?: 'recompensas';
 
         return $existing;
     }

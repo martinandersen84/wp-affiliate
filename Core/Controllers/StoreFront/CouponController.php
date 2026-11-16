@@ -44,7 +44,7 @@ class CouponController
 
     public static function couponRemovedManually($coupon_code)
     {
-        $affiliate = Affiliate::query()->where('referral_code = %s', [$coupon_code])->first();
+        $affiliate = \WPAffiliate\App\Services\ReferralCodes::affiliateFromCoupons([$coupon_code]);
 
         $coupon = new \WC_Coupon($coupon_code);
 

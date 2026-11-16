@@ -257,9 +257,7 @@ class WC
 
     public static function getAffilateEndPoint()
     {
-        $endpoint_name = apply_filters('wpaff_affiliate_get_endpoint_name', 'wp-affiliate');
-
-        return wc_get_account_endpoint_url($endpoint_name);
+        return \WPAffiliate\App\Front\Rewards::url();
     }
 
     public static function getStoreName()

@@ -87,7 +87,7 @@ $mediums = [
                     <td><?php echo esc_html($mediums[$row->medium] ?? $row->medium); ?></td>
                     <td class="wpaff-num"><?php echo esc_html(Helper::formatMoney($row->total_amount, $row->currency)); ?></td>
                     <td class="wpaff-num"><?php echo esc_html(Helper::formatMoney($row->calculated_total_amount, $row->currency)); ?></td>
-                    <td><?php echo esc_html($row->order_status); ?></td>
+                    <td><span class="wpaff-order-status wpaff-order-status--<?php echo esc_attr($row->order_status); ?>"><?php echo esc_html(function_exists('wc_get_order_status_name') ? wc_get_order_status_name($row->order_status) : $row->order_status); ?></span></td>
                     <td><?php echo esc_html(Helper::formatDate($row->ordered_at)); ?></td>
                 </tr>
             <?php endforeach; ?>

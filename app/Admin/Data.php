@@ -90,6 +90,106 @@ class Data
     /**
      * Afiliados con mas comisiones aprobadas.
      */
+    /**
+     * Cifras de actividad reciente para el escritorio.
+     */
+    public static function recentActivity()
+    {
+        global $wpdb;
+
+        $currency = Functions::getSelectedCurrency();
+        $orders = Order::getTableName();
+        $payouts = Payout::getTableName();
+        $since = gmdate('Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS);
+        $yearStart = wp_date('Y') . '-01-01 00:00:00';
+
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $sales = $wpdb->get_row($wpdb->prepare(
+            "SELECT COALESCE(SUM(total_amount), 0) AS total, COUNT(*) AS num FROM `{$orders}`
+             WHERE currency = %s AND ordered_at >= %s AND order_status NOT IN ('cancelled', 'refunded', 'failed', 'trash')",
+            $currency,
+            $since
+        ));
+
+        $paid = $wpdb->get_row($wpdb->prepare(
+            "SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*) AS num FROM `{$payouts}`
+             WHERE currency = %s AND status = 'success' AND deleted_at IS NULL AND paid_at >= %s",
+            $currency,
+            get_gmt_from_date($yearStart)
+        ));
+        // phpcs:enable
+
+        return [
+            'sales_30d_amount' => (float)($sales->total ?? 0),
+            'sales_30d_count'  => (int)($sales->num ?? 0),
+            'paid_year_amount' => (float)($paid->total ?? 0),
+            'paid_year_count'  => (int)($paid->num ?? 0),
+        ];
+    }
+
+    /**
+     * Comisiones pendientes de revisar, de cualquier divisa.
+     */
+    public static function reviewQueue($limit = 8)
+    {
+        $ce = CommissionEarning::getTableName();
+        $aff = Affiliate::getTableName();
+        $mem = Member::getTableName();
+        $ord = Order::getTableName();
+
+        return CommissionEarning::query()
+            ->select("{$ce}.id, {$ce}.commission_amount, {$ce}.commission_currency, {$ce}.date_created, {$ce}.affiliate_id,
+                {$mem}.first_name, {$mem}.last_name, {$mem}.email,
+                {$ord}.woo_order_id, {$ord}.order_status, {$ord}.calculated_total_amount, {$ord}.total_amount")
+            ->leftJoin($aff, "{$aff}.id = {$ce}.affiliate_id")
+            ->leftJoin($mem, "{$mem}.id = {$aff}.member_id")
+            ->leftJoin($ord, "{$ord}.id = {$ce}.order_id")
+            ->where("{$ce}.status = %s", [CommissionEarning::PENDING])
+            ->where("{$ce}.deleted_at IS NULL")
+            ->orderBy("{$ce}.id", 'ASC')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * Divisas con movimientos: pedidos, comisiones o saldos.
+     */
+    public static function currenciesInUse()
+    {
+        global $wpdb;
+
+        static $cache = null;
+
+        if ($cache !== null) {
+            return $cache;
+        }
+
+        $orders = Order::getTableName();
+        $commissions = CommissionEarning::getTableName();
+        $transactions = Transaction::getTableName();
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- nombres de tabla internos
+        $list = $wpdb->get_col("SELECT currency FROM `{$orders}` UNION SELECT commission_currency FROM `{$commissions}` UNION SELECT currency FROM `{$transactions}`");
+
+        $list = array_values(array_unique(array_filter(array_map('strtoupper', (array)$list))));
+
+        $default = get_woocommerce_currency();
+
+        if (!in_array($default, $list, true)) {
+            array_unshift($list, $default);
+        }
+
+        usort($list, function ($a, $b) use ($default) {
+            if ($a === $default) return -1;
+            if ($b === $default) return 1;
+            return strcmp($a, $b);
+        });
+
+        $cache = $list;
+
+        return $cache;
+    }
+
     public static function topAffiliates($limit = 5)
     {
         $commissionTbl = CommissionEarning::getTableName();
@@ -103,6 +203,7 @@ class Data
             ->leftJoin("{$affiliateTbl}", "{$affiliateTbl}.id = {$commissionTbl}.affiliate_id")
             ->leftJoin("{$memberTbl}", "{$memberTbl}.id = {$affiliateTbl}.member_id")
             ->where("{$commissionTbl}.status = %s", [CommissionEarning::APPROVED])
+            ->where("{$commissionTbl}.commission_currency = %s", [Functions::getSelectedCurrency()])
             ->groupBy("{$affiliateTbl}.id")
             ->orderBy('total', 'DESC')
             ->limit($limit)

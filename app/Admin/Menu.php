@@ -142,12 +142,17 @@ class Menu
 
     public static function renderDashboard()
     {
-        self::open(__('WP Affiliate', 'wp-affiliate'));
+        self::open(__('WP Affiliate', 'wp-affiliate'), Helper::currencySwitcher(''));
+
+        [$pendingPayouts] = Payouts::listPending('', 1, 6);
 
         self::view('dashboard', [
-            'summary'       => Data::dashboardSummary(),
-            'topAffiliates' => Data::topAffiliates(5),
-            'recentOrders'  => Data::recentOrders(8),
+            'summary'        => Data::dashboardSummary(),
+            'activity'       => Data::recentActivity(),
+            'reviewQueue'    => Data::reviewQueue(8),
+            'pendingPayouts' => $pendingPayouts,
+            'topAffiliates'  => Data::topAffiliates(5),
+            'recentOrders'   => Data::recentOrders(6),
         ]);
 
         self::close();
@@ -180,7 +185,7 @@ class Menu
             return;
         }
 
-        self::open(__('Afiliados', 'wp-affiliate'));
+        self::open(__('Afiliados', 'wp-affiliate'), Helper::currencySwitcher('affiliates'));
 
         $filters = [
             'status' => Helper::getParam('status'),
@@ -299,7 +304,7 @@ class Menu
     {
         $tab = Helper::getParam('tab', 'pending');
 
-        self::open(__('Pagos', 'wp-affiliate'));
+        self::open(__('Pagos', 'wp-affiliate'), $tab === 'pending' ? Helper::currencySwitcher('payouts') : '');
 
         $tabs = [
             'pending' => __('Saldos pendientes', 'wp-affiliate'),
@@ -349,6 +354,20 @@ class Menu
 
     public static function renderPrograms()
     {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if (isset($_GET['action']) && $_GET['action'] === 'edit') {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $program = Program::query()->find(isset($_GET['id']) ? (int)$_GET['id'] : 0);
+
+            if ($program) {
+                self::open(sprintf(__('Programa: %s', 'wp-affiliate'), $program->title));
+                self::view('program-edit', ['program' => $program]);
+                self::close();
+
+                return;
+            }
+        }
+
         self::open(__('Programas', 'wp-affiliate'));
 
         self::view('programs', [
@@ -392,6 +411,7 @@ class Menu
             'update_commission'    => 'handleUpdateCommission',
             'bulk_commissions'     => 'handleBulkCommissions',
             'delete_program'       => 'handleDeleteProgram',
+            'update_program'       => 'handleUpdateProgram',
             'save_settings'        => 'handleSaveSettings',
             'run_migration'        => 'handleRunMigration',
         ];
@@ -424,6 +444,24 @@ class Menu
         exit;
     }
 
+    /**
+     * Vuelve a la pantalla desde la que se lanzo la accion (p. ej. el
+     * escritorio) si el formulario lo indica; si no, a la pagina por defecto.
+     */
+    private static function redirectBack($page, $args = [])
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- el nonce ya se ha comprobado en el handler
+        $return = isset($_POST['wpaff_return']) ? esc_url_raw(wp_unslash($_POST['wpaff_return'])) : '';
+        $return = $return ? wp_validate_redirect($return, '') : '';
+
+        if ($return && strpos($return, admin_url()) === 0) {
+            wp_safe_redirect($return);
+            exit;
+        }
+
+        self::redirect($page, $args);
+    }
+
     private static function handleRecordPayout()
     {
         Helper::checkNonce('wpaff_payout');
@@ -439,7 +477,7 @@ class Menu
 
         Helper::notice($msg, $ok ? 'success' : 'error');
 
-        self::redirect('payouts', ['tab' => $ok ? 'history' : 'pending']);
+        self::redirectBack('payouts', ['tab' => $ok ? 'history' : 'pending']);
     }
 
     private static function handleCreateCommission()
@@ -504,7 +542,38 @@ class Menu
 
         Helper::notice($msg, $ok ? 'success' : 'error');
 
-        self::redirect('commissions');
+        self::redirectBack('commissions');
+    }
+
+    private static function handleUpdateProgram()
+    {
+        Helper::checkNonce('wpaff_update_program');
+
+        $programId = (int)self::post('program_id', 0);
+        $program = Program::query()->find($programId);
+
+        if (!$program) {
+            Helper::notice(__('No se ha encontrado el programa.', 'wp-affiliate'), 'error');
+            self::redirect('programs');
+        }
+
+        $title = trim(sanitize_text_field(self::post('title', '')));
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce comprobado arriba
+        $description = isset($_POST['description']) ? trim(sanitize_textarea_field(wp_unslash($_POST['description']))) : '';
+
+        if ($title === '') {
+            Helper::notice(__('El programa necesita un nombre.', 'wp-affiliate'), 'error');
+            self::redirect('programs', ['action' => 'edit', 'id' => $programId]);
+        }
+
+        Program::query()->update([
+            'title'       => $title,
+            'description' => $description,
+            'updated_at'  => Functions::currentUTCTime(),
+        ], ['id' => $programId]);
+
+        Helper::notice(__('Programa guardado.', 'wp-affiliate'), 'success');
+        self::redirect('programs');
     }
 
     private static function handleDeleteProgram()

@@ -4,6 +4,8 @@ namespace WPAffiliate\App;
 
 defined("ABSPATH") or exit;
 
+use WPAffiliate\App\Services\DataRepair;
+
 class Setup
 {
     /**
@@ -16,6 +18,7 @@ class Setup
         register_uninstall_hook(WPAFF_PLUGIN_FILE, [__CLASS__, 'uninstall']);
 
         add_action('plugins_loaded', [__CLASS__, 'maybeRunMigration']);
+        add_action('admin_init', [DataRepair::class, 'maybeRun']);
         //        add_action('upgrader_process_complete', [__CLASS__, 'maybeRunMigration']);
     }
 

@@ -33,15 +33,36 @@ class Functions
         return gmdate('Y-m-d H:i:s');
     }
 
-    public static function formatAmount($amount, $currencyCode = 'USD')
+    public static function formatAmount($amount, $currencyCode = '')
     {
-        if ($amount == 0 || empty($amount)) $amount = 0;
+        return static::formatMoney($amount, $currencyCode);
+    }
 
-        $price = wc_price($amount, [
-            'currency' => $currencyCode
-        ]);
+    /**
+     * Formatea un importe en su divisa real.
+     *
+     * No usa wc_price(): los conmutadores de divisa (FOX, WPML...) filtran
+     * woocommerce_currency_symbol y acaban pintando la divisa activa en lugar
+     * de la del importe. Aqui se toma el simbolo de la tabla de WooCommerce.
+     */
+    public static function formatMoney($amount, $currencyCode = '')
+    {
+        $amount = (float)($amount ?: 0);
+        $currencyCode = $currencyCode ?: (function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : 'EUR');
 
-        return html_entity_decode(wp_strip_all_tags($price));
+        $symbols = function_exists('get_woocommerce_currency_symbols') ? get_woocommerce_currency_symbols() : [];
+        $symbol = html_entity_decode($symbols[$currencyCode] ?? $currencyCode, ENT_QUOTES, 'UTF-8');
+
+        $decimals = function_exists('wc_get_price_decimals') ? wc_get_price_decimals() : 2;
+        $decimalSep = function_exists('wc_get_price_decimal_separator') ? wc_get_price_decimal_separator() : '.';
+        $thousandSep = function_exists('wc_get_price_thousand_separator') ? wc_get_price_thousand_separator() : ',';
+        $format = function_exists('get_woocommerce_price_format') ? get_woocommerce_price_format() : '%1$s%2$s';
+
+        $number = number_format(abs($amount), $decimals, $decimalSep, $thousandSep);
+        $formatted = sprintf($format, $symbol, $number);
+        $formatted = html_entity_decode($formatted, ENT_QUOTES, 'UTF-8');
+
+        return ($amount < 0 ? '-' : '') . $formatted;
     }
 
     public static function utcToWPTime($datetime, $format = 'Y-m-d H:i:s')

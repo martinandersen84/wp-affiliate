@@ -28,7 +28,7 @@ class CartController
 
         $affiliateReferralId = $referral_id;
 
-        $affiliate = Affiliate::query()->findBy('referral_code', $affiliateReferralId);
+        $affiliate = \WPAffiliate\App\Services\ReferralCodes::findAffiliate($affiliateReferralId);
 
         if (!$affiliate) {
             add_action('woocommerce_after_calculate_totals', [__CLASS__, 'applyAffiliateCouponIfNotApplied'], 10, 1);
@@ -115,7 +115,7 @@ class CartController
         }
 
         $affiliateReferralId = $referral_id;
-        $affiliate = Affiliate::query()->findBy('referral_code', $affiliateReferralId);
+        $affiliate = \WPAffiliate\App\Services\ReferralCodes::findAffiliate($affiliateReferralId);
 
         if (!$affiliate) {
             add_action('woocommerce_after_calculate_totals', [__CLASS__, 'removeInvalidCoupons'], 11, 1);

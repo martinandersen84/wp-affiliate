@@ -117,30 +117,63 @@ class Helper
         return $url;
     }
 
+    /**
+     * Selector de divisa para las pantallas con importes agregados.
+     * Solo aparece si hay movimientos en mas de una divisa.
+     */
+    public static function currencySwitcher($page, array $args = [])
+    {
+        $currencies = Data::currenciesInUse();
+
+        if (count($currencies) < 2) {
+            return '';
+        }
+
+        $current = Functions::getSelectedCurrency();
+        $links = [];
+
+        foreach ($currencies as $code) {
+            $links[] = sprintf(
+                '<a href="%s" class="wpaff-currency__item%s"%s>%s</a>',
+                esc_url(self::url($page, array_merge($args, ['wpaff_currency' => $code]))),
+                $code === $current ? ' is-active' : '',
+                $code === $current ? ' aria-current="true"' : '',
+                esc_html($code)
+            );
+        }
+
+        return '<span class="wpaff-currency" role="group" aria-label="' . esc_attr__('Divisa', 'wp-affiliate') . '">' . implode('', $links) . '</span>';
+    }
+
     public static function formatMoney($amount, $currency = null)
     {
         $currency = $currency ?: Functions::getSelectedCurrency();
 
-        if (function_exists('wc_price')) {
-            return wp_strip_all_tags(wc_price($amount, ['currency' => $currency]));
-        }
-
-        return number_format((float)$amount, 2) . ' ' . $currency;
+        return Functions::formatMoney($amount, $currency);
     }
 
-    public static function formatDate($value)
+    /**
+     * @param string $value  Fecha de la base de datos.
+     * @param bool   $isUtc  Las fechas del plugin se guardan en UTC; false para
+     *                       fechas ya en hora local (p. ej. inicio de programa).
+     * @param bool   $withTime
+     */
+    public static function formatDate($value, $isUtc = true, $withTime = true)
     {
-        if (empty($value) || $value === '0000-00-00 00:00:00') {
+        if (empty($value) || strpos((string)$value, '0000-00-00') === 0) {
             return '—';
         }
 
-        $timestamp = strtotime($value);
+        $format = get_option('date_format') . ($withTime ? ' ' . get_option('time_format', 'H:i') : '');
 
-        if (!$timestamp) {
-            return esc_html($value);
+        try {
+            $tz = $isUtc ? new \DateTimeZone('UTC') : wp_timezone();
+            $date = new \DateTimeImmutable((string)$value, $tz);
+        } catch (\Exception $e) {
+            return (string)$value;
         }
 
-        return date_i18n(get_option('date_format') . ' H:i', $timestamp);
+        return wp_date($format, $date->getTimestamp());
     }
 
     /**

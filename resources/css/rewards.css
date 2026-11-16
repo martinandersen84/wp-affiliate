@@ -1,0 +1,363 @@
+/*
+ * Panel «Recompensas» (Mi cuenta).
+ *
+ * Deliberadamente minimo: tipografia, colores, campos y botones vienen del
+ * tema y de WooCommerce. Aqui solo hay maquetacion y tonos derivados del
+ * color del texto (currentColor), asi que funciona en temas claros y oscuros.
+ */
+.rewards-panel {
+    --rewards-line: rgba(127, 127, 127, .25);
+    --rewards-soft: rgba(127, 127, 127, .08);
+    --rewards-radius: 8px;
+    --rewards-ok: #2e7d32;
+    --rewards-wait: #a15c00;
+    --rewards-off: #9e2a2a;
+    display: grid;
+    gap: 1.75em;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+    .rewards-panel {
+        --rewards-line: color-mix(in srgb, currentColor 15%, transparent);
+        --rewards-soft: color-mix(in srgb, currentColor 5%, transparent);
+    }
+}
+
+.rewards-panel__hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5em 2em;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.rewards-panel__label {
+    display: block;
+    font-size: .85em;
+    opacity: .75;
+}
+
+.rewards-panel__amount {
+    display: block;
+    font-size: 2.4em;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -.01em;
+}
+
+.rewards-panel__muted {
+    display: block;
+    font-size: .875em;
+    opacity: .7;
+}
+
+.rewards-panel__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(7.5em, 1fr));
+    gap: .75em;
+    flex: 1 1 24em;
+    max-width: 36em;
+}
+
+
+.rewards-panel__stat {
+    padding: .85em 1em;
+    border-radius: var(--rewards-radius);
+    background: var(--rewards-soft);
+}
+
+.rewards-panel__stats strong {
+    display: block;
+    font-size: 1.25em;
+    font-weight: 600;
+}
+
+.rewards-panel__card {
+    border: 1px solid var(--rewards-line);
+    border-radius: var(--rewards-radius);
+    padding: 1.25em 1.5em;
+}
+
+.rewards-panel__title {
+    margin: 0 0 .35em;
+}
+
+.rewards-panel__terms {
+    margin: 0 0 .35em;
+}
+
+.rewards-panel__exclusive {
+    margin: 0 0 1em;
+}
+
+.rewards-panel__terms span + span::before {
+    content: " ";
+}
+
+.rewards-panel__share-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 1em 1.5em;
+}
+
+.rewards-panel__item {
+    min-width: 0;
+}
+
+.rewards-panel__item > .rewards-panel__label {
+    margin-bottom: .35em;
+}
+
+.rewards-panel__value {
+    display: flex;
+    align-items: center;
+    gap: .5em;
+    min-width: 0;
+}
+
+.rewards-panel__chip {
+    display: inline-block;
+    min-width: 0;
+    max-width: 100%;
+    padding: .45em .8em;
+    border: 1px dashed var(--rewards-line);
+    border-radius: var(--rewards-radius);
+    background: var(--rewards-soft);
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    user-select: all;
+    -webkit-user-select: all;
+}
+
+.rewards-panel__chip--code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 600;
+    letter-spacing: .08em;
+}
+
+.rewards-panel__chip--link {
+    flex: 1 1 auto;
+    font-size: .9em;
+}
+
+/* Boton de icono: se neutralizan los estilos de boton del tema. */
+.rewards-panel .rewards-panel__icon-btn {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35em;
+    height: 2.35em;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--rewards-line);
+    border-radius: var(--rewards-radius);
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    line-height: 1;
+    text-transform: none;
+    letter-spacing: 0;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.rewards-panel .rewards-panel__icon-btn:hover,
+.rewards-panel .rewards-panel__icon-btn:focus-visible {
+    background: var(--rewards-soft);
+    border-color: currentColor;
+}
+
+.rewards-panel__icon-btn .rewards-panel__svg--check,
+.rewards-panel__icon-btn.is-copied .rewards-panel__svg--copy {
+    display: none;
+}
+
+.rewards-panel__icon-btn.is-copied .rewards-panel__svg--check {
+    display: block;
+}
+
+.rewards-panel .rewards-panel__icon-btn.is-copied {
+    color: var(--rewards-ok);
+    border-color: currentColor;
+}
+
+.rewards-panel__svg {
+    display: block;
+    width: 1.1em;
+    height: 1.1em;
+}
+
+.rewards-panel__customize {
+    margin-top: 1em;
+}
+
+.rewards-panel__customize summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    cursor: pointer;
+    font-size: .9em;
+    opacity: .8;
+    list-style: none;
+}
+
+.rewards-panel__customize summary::-webkit-details-marker {
+    display: none;
+}
+
+.rewards-panel__customize summary:hover,
+.rewards-panel__customize[open] summary {
+    opacity: 1;
+}
+
+.rewards-panel__code-form {
+    margin-top: .75em;
+}
+
+.rewards-panel__warning {
+    margin: 0 0 .75em;
+    padding: .6em .85em;
+    border-left: 3px solid var(--rewards-wait);
+    border-radius: 0;
+    background: rgba(161, 92, 0, .08);
+    font-size: .9em;
+}
+
+.rewards-panel__code-row {
+    display: flex;
+    gap: .5em;
+    align-items: stretch;
+    max-width: 28em;
+}
+
+.rewards-panel__code-row .rewards-panel__code-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0 !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.rewards-panel__code-row .button {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.rewards-panel__code-form .rewards-panel__muted {
+    margin-top: .5em;
+}
+
+.rewards-panel__live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.rewards-panel__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25em 1.75em;
+    border-bottom: 1px solid var(--rewards-line);
+}
+
+.rewards-panel__tabs a {
+    display: inline-block;
+    padding: .55em 0;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: inherit;
+    text-decoration: none;
+    opacity: .7;
+}
+
+.rewards-panel__tabs a:hover,
+.rewards-panel__tabs a:focus-visible {
+    opacity: 1;
+}
+
+.rewards-panel__tabs a[aria-current="page"] {
+    border-bottom-color: currentColor;
+    opacity: 1;
+    font-weight: 600;
+}
+
+.rewards-panel__view > .rewards-panel__muted {
+    margin-top: .75em;
+}
+
+.rewards-panel__table {
+    margin-bottom: 0;
+}
+
+.rewards-panel__status {
+    display: inline-block;
+    padding: .15em .65em;
+    border-radius: 99px;
+    font-size: .85em;
+    line-height: 1.5;
+    background: var(--rewards-soft);
+}
+
+.rewards-panel__status.is-approved,
+.rewards-panel__status.is-success {
+    color: var(--rewards-ok);
+    background: rgba(46, 125, 50, .1);
+}
+
+.rewards-panel__status.is-pending {
+    color: var(--rewards-wait);
+    background: rgba(161, 92, 0, .1);
+}
+
+.rewards-panel__status.is-rejected,
+.rewards-panel__status.is-failed {
+    color: var(--rewards-off);
+    background: rgba(158, 42, 42, .08);
+}
+
+.rewards-panel__pagination {
+    display: flex;
+    gap: 1em;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1em;
+}
+
+.rewards-panel__form .rewards-panel__muted {
+    margin-top: .35em;
+}
+
+
+@media (max-width: 600px) {
+    .rewards-panel__stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .5em;
+    }
+
+    .rewards-panel__stat {
+        padding: .7em .75em;
+    }
+
+    .rewards-panel__amount {
+        font-size: 2em;
+    }
+
+    .rewards-panel__card {
+        padding: 1em;
+    }
+
+    .rewards-panel__share-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
