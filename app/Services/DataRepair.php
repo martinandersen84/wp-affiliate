@@ -18,13 +18,21 @@ defined('ABSPATH') or exit;
  */
 class DataRepair
 {
-    const VERSION = '0.2.0';
-    const OPTION = 'wpaff_data_repair_version';
+    /**
+     * Sube este numero cuando haya que volver a pasar la reparacion.
+     */
+    const REVISION = 2;
+    const OPTION = 'wpaff_data_repair_rev';
     const BATCH = 200;
 
     public static function maybeRun()
     {
-        if (version_compare((string)get_option(self::OPTION, '0'), self::VERSION, '>=')) {
+        if ((int)get_option(self::OPTION, 0) >= self::REVISION) {
+            return;
+        }
+
+        // wc_get_order() necesita WooCommerce inicializado.
+        if (!did_action('woocommerce_init')) {
             return;
         }
 
@@ -64,7 +72,7 @@ class DataRepair
                 $created = $order->get_date_created();
 
                 if ($created) {
-                    $data['ordered_at'] = $created->date('Y-m-d H:i:s');
+                    $data['ordered_at'] = gmdate('Y-m-d H:i:s', $created->getTimestamp());
                 }
 
                 // Si total_amount guardaba la base y calculated_total_amount esta vacio,
@@ -78,7 +86,7 @@ class DataRepair
             }
         } while (count($rows) === self::BATCH);
 
-        update_option(self::OPTION, self::VERSION);
+        update_option(self::OPTION, self::REVISION);
 
         return $fixed;
     }

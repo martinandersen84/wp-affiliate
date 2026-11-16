@@ -70,7 +70,7 @@ class Order extends Model
             'calculated_total_amount' => $totalPrice,
             'medium' => $medium ?? 'link',
             'recurring_parent_id' => $recurring_order_id ?: null,
-            'ordered_at' => $order->get_date_created() ? $order->get_date_created()->date('Y-m-d H:i:s') : Functions::currentUTCTime(),
+            'ordered_at' => $order->get_date_created() ? gmdate('Y-m-d H:i:s', $order->get_date_created()->getTimestamp()) : Functions::currentUTCTime(),
             'order_status' => $order->get_status(),
             'created_at' => Functions::currentUTCTime(),
             'updated_at' => Functions::currentUTCTime(),

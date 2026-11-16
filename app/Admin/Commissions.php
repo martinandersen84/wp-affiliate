@@ -351,7 +351,7 @@ class Commissions
             'calculated_total_amount' => $wcOrder->get_total(),
             'medium'                  => 'manual',
             'ordered_at'              => $wcOrder->get_date_created()
-                ? $wcOrder->get_date_created()->date('Y-m-d H:i:s')
+                ? gmdate('Y-m-d H:i:s', $wcOrder->get_date_created()->getTimestamp())
                 : Functions::currentUTCTime(),
             'order_status'            => $wcOrder->get_status(),
             'created_at'              => Functions::currentUTCTime(),
