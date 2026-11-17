@@ -29,16 +29,6 @@ class SettingsForm
 
             update_option('wpaff_plugin_settings', wp_json_encode($settings));
 
-            // El token de actualizaciones va aparte: es una credencial, no un ajuste.
-            if (!defined('WPAFF_GITHUB_TOKEN') && isset($post['github_token'])) {
-                $token = trim(sanitize_text_field(wp_unslash($post['github_token'])));
-
-                // El campo llega enmascarado si no se ha tocado.
-                if (strpos($token, '*') === false) {
-                    update_option('wpaff_github_token', $token);
-                }
-            }
-
             return [true, __('Ajustes guardados', 'wp-affiliate')];
         } catch (\Throwable $e) {
             return [false, $e->getMessage()];

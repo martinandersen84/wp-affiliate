@@ -160,7 +160,7 @@ class RewardsData
 
         $rows = $wpdb->get_results($wpdb->prepare(
             "SELECT c.id, c.commission_amount, c.commission_currency, c.status, c.type, c.date_created,
-                    o.woo_order_id, o.total_amount, o.calculated_total_amount, o.medium
+                    c.affiliate_note, o.woo_order_id, o.total_amount, o.calculated_total_amount, o.medium
              FROM `{$ce}` c
              LEFT JOIN `{$or}` o ON o.id = c.order_id
              WHERE c.affiliate_id = %d AND c.show_commission = 1 AND c.deleted_at IS NULL

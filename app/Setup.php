@@ -66,10 +66,8 @@ class Setup
         $current_version = get_option('wpaff_current_version', get_option('wpaff_current_version', "0.0"));
 
         if (version_compare(WPAFF_VERSION, $current_version) > 0) {
-            if (!is_admin()) {
-                return;
-            }
-
+            // En la primera peticion tras actualizar (tambien en el front, para
+            // que el panel no consulte columnas que aun no existen).
             static::runMigration();
             update_option('wpaff_current_version', WPAFF_VERSION);
         }
@@ -78,6 +76,14 @@ class Setup
     /**
      * Run database migration
      */
+    /**
+     * Crea o actualiza las tablas del plugin al esquema actual (dbDelta).
+     */
+    public static function ensureSchema()
+    {
+        static::runMigration();
+    }
+
     private static function runMigration()
     {
         $models = static::getModels();

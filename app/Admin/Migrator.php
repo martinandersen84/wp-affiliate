@@ -157,6 +157,9 @@ class Migrator
         $log = [];
         $errors = 0;
 
+        // 0. Tablas propias con el esquema actual (columnas nuevas incluidas).
+        \WPAffiliate\App\Setup::ensureSchema();
+
         // 1. Tablas
         foreach (self::TABLES as $table) {
             $old = $wpdb->prefix . self::OLD_TABLE_PREFIX . $table;
@@ -267,8 +270,21 @@ class Migrator
             }
         }
 
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-        $result = $wpdb->query("INSERT INTO `{$new}` SELECT * FROM `{$old}`");
+        // Solo las columnas que existen en las dos tablas: las propias pueden
+        // tener columnas nuevas (p. ej. la nota para el afiliado).
+        // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
+        $columns = array_values(array_intersect(
+            (array)$wpdb->get_col("SHOW COLUMNS FROM `{$old}`"),
+            (array)$wpdb->get_col("SHOW COLUMNS FROM `{$new}`")
+        ));
+
+        if (empty($columns)) {
+            return false;
+        }
+
+        $list = '`' . implode('`, `', $columns) . '`';
+        $result = $wpdb->query("INSERT INTO `{$new}` ({$list}) SELECT {$list} FROM `{$old}`");
+        // phpcs:enable
 
         return $result === false ? false : (int)$result;
     }

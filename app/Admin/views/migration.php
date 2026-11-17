@@ -57,6 +57,8 @@ $totalNewRows = array_sum(array_column($preview, 'new_rows'));
                 <td>
                     <?php if (!$row['old_exists']) : ?>
                         <span class="wpaff-muted"><?php esc_html_e('No existe en origen', 'wp-affiliate'); ?></span>
+                    <?php elseif ((int)$row['old_rows'] === 0 && (int)$row['new_rows'] === 0) : ?>
+                        <span class="wpaff-badge"><?php esc_html_e('Vacía', 'wp-affiliate'); ?></span>
                     <?php elseif ($row['new_rows'] > 0) : ?>
                         <span class="wpaff-badge wpaff-badge--info"><?php esc_html_e('Destino con datos', 'wp-affiliate'); ?></span>
                     <?php else : ?>

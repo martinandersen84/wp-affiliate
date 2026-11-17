@@ -2,6 +2,7 @@
 
 namespace WPAffiliate\App\Front;
 
+use WPAffiliate\App\Services\PayoutRequests;
 use WPAffiliate\App\Services\ReferralCodes;
 use WPAffiliate\App\Services\Settings;
 use WPAffiliate\Core\Models\Affiliate;
@@ -182,6 +183,12 @@ class Rewards
             return;
         }
 
+        if ($action === 'request_payout') {
+            self::handlePayoutRequest($affiliate);
+
+            return;
+        }
+
         if (!$affiliate || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'] ?? '')), 'wpaff_rewards_details')) {
             wc_add_notice(__('No se han podido guardar los cambios. Vuelve a intentarlo.', 'wp-affiliate'), 'error');
             wp_safe_redirect(self::url(['view' => 'details']));
@@ -203,6 +210,25 @@ class Rewards
 
         wc_add_notice(__('Datos de cobro guardados.', 'wp-affiliate'));
         wp_safe_redirect(self::url(['view' => 'details']));
+        exit;
+    }
+
+    private static function handlePayoutRequest($affiliate)
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- se verifica aqui
+        $nonce = sanitize_text_field(wp_unslash($_POST['_wpnonce'] ?? ''));
+        $back = self::url(['view' => 'details']);
+
+        if (!$affiliate || $affiliate->status !== 'approved' || !wp_verify_nonce($nonce, 'wpaff_rewards_payout')) {
+            wc_add_notice(__('No se ha podido enviar la solicitud. Vuelve a intentarlo.', 'wp-affiliate'), 'error');
+            wp_safe_redirect($back);
+            exit;
+        }
+
+        [$ok, $message] = PayoutRequests::request($affiliate);
+
+        wc_add_notice($message, $ok ? 'success' : 'error');
+        wp_safe_redirect($back);
         exit;
     }
 
@@ -298,6 +324,8 @@ class Rewards
             'perPage'      => self::PER_PAGE,
             'rows'         => [],
             'total'        => 0,
+            'payable'      => PayoutRequests::payableBalances($affiliate->id),
+            'requestedAt'  => PayoutRequests::openRequestAt($affiliate),
         ];
 
         if ($view === 'activity') {

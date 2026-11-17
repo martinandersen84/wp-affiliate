@@ -86,6 +86,7 @@ class BackgroundJobController
             }
 
             CommissionEarning::query()->update(['status' => 'approved'], ['id' => $commissionEarning->id]);
+            \WPAffiliate\App\Services\CommissionNotes::clearAuto($commissionEarning->id);
 
             Transaction::query()->create([
                 'affiliate_id' => $commissionEarning->affiliate_id,

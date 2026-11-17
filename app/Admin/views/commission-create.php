@@ -81,9 +81,18 @@ use WPAffiliate\App\Admin\Helper;
         </tr>
 
         <tr>
-            <th scope="row"><label for="reason"><?php esc_html_e('Motivo', 'wp-affiliate'); ?></label></th>
+            <th scope="row"><label for="affiliate_note"><?php esc_html_e('Nota para el afiliado', 'wp-affiliate'); ?></label></th>
+            <td>
+                <textarea name="affiliate_note" id="affiliate_note" rows="2" class="large-text"></textarea>
+                <p class="description"><?php esc_html_e('Opcional. El afiliado la ve junto a esta comisión en su panel.', 'wp-affiliate'); ?></p>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row"><label for="reason"><?php esc_html_e('Nota interna', 'wp-affiliate'); ?></label></th>
             <td>
                 <textarea name="reason" id="reason" rows="3" class="large-text"></textarea>
+                <p class="description"><?php esc_html_e('Solo la ves tú.', 'wp-affiliate'); ?></p>
             </td>
         </tr>
     </table>

@@ -20,6 +20,8 @@
  * @var int    $total
  * @var int    $page
  * @var int    $perPage
+ * @var array  $payable       Saldo a cobrar por divisa (solo > 0).
+ * @var int    $requestedAt   Fecha de la solicitud de pago abierta (0 si no hay).
  */
 
 use WPAffiliate\App\Front\Rewards;
@@ -44,6 +46,11 @@ $code = !empty($coupons) ? reset($coupons)->coupon : '';
                     <span class="rewards-panel__muted">+ <?php echo esc_html(Functions::formatMoney($values['balance'], $currency)); ?></span>
                 <?php endif; ?>
             <?php endforeach; ?>
+            <?php if (!empty($payable) && $view !== 'details') : ?>
+                <a class="rewards-panel__link" href="<?php echo esc_url(Rewards::url(['view' => 'details'])); ?>">
+                    <?php echo empty($requestedAt) ? esc_html__('Solicitar pago', 'wp-affiliate') : esc_html__('Pago solicitado', 'wp-affiliate'); ?>
+                </a>
+            <?php endif; ?>
         </div>
 
         <div class="rewards-panel__stats">
@@ -160,7 +167,7 @@ $code = !empty($coupons) ? reset($coupons)->coupon : '';
     </nav>
 
     <div class="rewards-panel__view">
-        <?php Rewards::template('view-' . $view . '.php', compact('affiliate', 'member', 'label', 'rows', 'total', 'page', 'perPage', 'view')); ?>
+        <?php Rewards::template('view-' . $view . '.php', compact('affiliate', 'member', 'label', 'rows', 'total', 'page', 'perPage', 'view', 'payable', 'requestedAt')); ?>
     </div>
 
     <?php if ($others) : ?>

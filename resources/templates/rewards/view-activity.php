@@ -48,6 +48,9 @@ endif; ?>
                 </td>
                 <td data-title="<?php esc_attr_e('Estado', 'wp-affiliate'); ?>">
                     <span class="rewards-panel__status is-<?php echo esc_attr($row->status); ?>"><?php echo esc_html(Rewards::statusLabel($row->status)); ?></span>
+                    <?php if (!empty($row->affiliate_note)) : ?>
+                        <span class="rewards-panel__note"><?php echo esc_html($row->affiliate_note); ?></span>
+                    <?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>

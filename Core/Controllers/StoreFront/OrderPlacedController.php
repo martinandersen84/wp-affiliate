@@ -219,6 +219,11 @@ class OrderPlacedController
             ], [
                 'id' => $commissionEarning->id
             ]);
+
+            \WPAffiliate\App\Services\CommissionNotes::setAuto(
+                $commissionEarning->id,
+                \WPAffiliate\App\Services\CommissionNotes::forOrderStatus($order->get_status())
+            );
         }
     }
 

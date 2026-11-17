@@ -2,6 +2,7 @@
 
 namespace WPAffiliate\App\Services;
 
+use WPAffiliate\Core\Models\CommissionEarning;
 use WPAffiliate\Core\Models\Order;
 
 defined('ABSPATH') or exit;
@@ -14,6 +15,9 @@ defined('ABSPATH') or exit;
  * - total_amount se sobrescribia con la base comisionable al cambiar el estado
  *   del pedido: se restaura el total real y la base pasa a calculated_total_amount.
  *
+ * - Las comisiones anuladas sin nota para el afiliado reciben la nota
+ *   automatica con el motivo (pedido cancelado, reembolsado...).
+ *
  * Es idempotente: se puede ejecutar varias veces sin efectos secundarios.
  */
 class DataRepair
@@ -21,7 +25,7 @@ class DataRepair
     /**
      * Sube este numero cuando haya que volver a pasar la reparacion.
      */
-    const REVISION = 3;
+    const REVISION = 4;
     const OPTION = 'wpaff_data_repair_rev';
     const BATCH = 200;
 
@@ -86,11 +90,48 @@ class DataRepair
             }
         } while (count($rows) === self::BATCH);
 
-        // Alias de codigos de una version de pruebas: ya no se usan.
+        self::fillRejectionNotes();
+
+        // Restos de versiones anteriores que ya no se usan.
         delete_option('wpaff_code_aliases');
+        delete_option('wpaff_github_token');
 
         update_option(self::OPTION, self::REVISION);
 
         return $fixed;
+    }
+
+    /**
+     * Nota automatica para las comisiones anuladas que no tienen ninguna.
+     */
+    private static function fillRejectionNotes()
+    {
+        global $wpdb;
+
+        $ce = CommissionEarning::getTableName();
+
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $columns = (array)$wpdb->get_col("SHOW COLUMNS FROM `{$ce}`");
+
+        if (!in_array('affiliate_note', $columns, true)) {
+            return;
+        }
+
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT c.id, c.reason, c.order_id FROM `{$ce}` c
+             WHERE c.status = %s AND (c.affiliate_note IS NULL OR c.affiliate_note = '')",
+            CommissionEarning::REJECTED
+        ));
+        // phpcs:enable
+
+        foreach ($rows as $row) {
+            if (preg_match('/Failure Order\s+([a-z0-9_-]+)/i', (string)$row->reason, $m)) {
+                $note = CommissionNotes::forOrderStatus(strtolower($m[1]));
+            } else {
+                $note = CommissionNotes::forRejectedCommission((object)['order_id' => $row->order_id]);
+            }
+
+            $wpdb->update($ce, ['affiliate_note' => $note, 'affiliate_note_auto' => 1], ['id' => (int)$row->id]);
+        }
     }
 }

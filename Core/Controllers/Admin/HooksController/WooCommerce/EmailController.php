@@ -13,6 +13,7 @@ use WPAffiliate\App\Notifications\Emails\CommissionApprovedEmail;
 use WPAffiliate\App\Notifications\Emails\CommissionRejectedEmail;
 use WPAffiliate\App\Notifications\Emails\PaymentProcessedEmail;
 use WPAffiliate\App\Notifications\Emails\AffiliateNewSaleMadeEmail;
+use WPAffiliate\App\Notifications\Emails\PayoutRequestEmail;
 
 class EmailController
 {
@@ -44,6 +45,10 @@ class EmailController
 
         if (!isset($emails['AffiliateRegisteredEmail']) && class_exists(AffiliateRegisteredEmail::class)) {
             $emails['AffiliateRegisteredEmail'] = new AffiliateRegisteredEmail();
+        }
+
+        if (!isset($emails['PayoutRequestEmail']) && class_exists(PayoutRequestEmail::class)) {
+            $emails['PayoutRequestEmail'] = new PayoutRequestEmail();
         }
 
         if(!isset($emails['AffiliateNewSaleMadeEmail']) && class_exists(AffiliateNewSaleMadeEmail::class)){

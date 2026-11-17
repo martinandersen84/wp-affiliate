@@ -4,7 +4,7 @@ Tags: woocommerce, affiliate, comisiones, cupones, marketing
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.3
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,6 +45,23 @@ mantenimiento desde 2025. Respecto al original:
 4. Revisa **WP Affiliate → Ajustes**, en particular la aprobación automática de comisiones.
 
 == Changelog ==
+
+= 0.3.0 =
+* Botón «Solicitar pago» en Recompensas > Datos de cobro (y acceso desde el saldo):
+  avisa a la tienda por email con el afiliado, su email de cobro y el saldo pendiente.
+  Email nuevo «Solicitud de pago de afiliado» en WooCommerce > Ajustes > Emails
+  (activar, destinatarios, asunto). Una solicitud abierta hasta el siguiente pago o 72 h.
+* Nota para el afiliado en cada comisión, visible en su panel. Se rellena sola al
+  anularse (pedido cancelado, reembolsado, pago fallido o anulada por la tienda), se
+  puede editar a mano y se borra si la comisión vuelve a aprobarse. Las comisiones ya
+  anuladas reciben la nota con el motivo. El antiguo «Motivo» pasa a «Nota interna».
+* Ajustes: los estados de pedido que generan o anulan la comisión se eligen en un
+  desplegable con etiquetas (el selector de WooCommerce).
+* Quitado el ajuste de token de GitHub: las actualizaciones se leen del repositorio
+  público.
+* Migración: la tabla muestra «Vacía» cuando no hay datos y los números se alinean con
+  sus encabezados en todas las tablas.
+* Las columnas nuevas de la base de datos se crean en la primera petición tras actualizar.
 
 = 0.2.0 =
 * Nueva pestaña «Recompensas» en Mi cuenta, nativa de WooCommerce: hereda el estilo

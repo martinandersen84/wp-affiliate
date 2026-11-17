@@ -326,6 +326,14 @@
     background: rgba(158, 42, 42, .08);
 }
 
+.rewards-panel__note {
+    display: block;
+    margin-top: .35em;
+    font-size: .85em;
+    line-height: 1.4;
+    opacity: .75;
+}
+
 .rewards-panel__pagination {
     display: flex;
     gap: 1em;
@@ -360,4 +368,38 @@
     .rewards-panel__share-grid {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+/* Solicitar pago */
+.rewards-panel__link {
+    display: inline-block;
+    margin-top: .5em;
+    font-size: .9em;
+}
+
+.rewards-panel__payout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1em;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 1.5em;
+    padding: 1em 1.25em;
+    border: 1px solid var(--rewards-line);
+    border-radius: var(--rewards-radius);
+}
+
+.rewards-panel__payout-info {
+    display: flex;
+    flex-direction: column;
+    gap: .2em;
+    min-width: 0;
+}
+
+.rewards-panel__payout-info strong {
+    font-size: 1.25em;
+}
+
+.rewards-panel__payout form {
+    margin: 0;
 }
