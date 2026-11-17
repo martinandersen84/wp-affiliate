@@ -68,6 +68,7 @@ mantenimiento desde 2025. Respecto al original:
   con otro código de afiliado, con el descuento por productos registrados ni con las
   reglas de Discount Rules.
 * Programas: se puede editar el nombre y el texto que ven sus afiliados en el panel.
+* Los enlaces antiguos de Mi cuenta de WPRelay (/relay-affiliate-marketing/) redirigen a Recompensas.
 * Código y enlace como etiquetas con botón de copiar con icono; icono de regalo en el
   menú de Mi cuenta cuando el tema usa iconos en el menú.
 * Atribución: un pedido con el cupón del afiliado cuenta siempre, también si el cliente

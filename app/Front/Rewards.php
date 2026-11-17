@@ -24,10 +24,13 @@ class Rewards
     const KEY = 'rewards';
 
     /**
-     * Slug que usaba el plugin original; se redirige al nuevo.
+     * Direcciones antiguas de la pestaña (WP Affiliate 0.1 y WPRelay); se
+     * redirigen a la nueva. Clave interna => slug.
      */
-    const LEGACY_SLUG = 'wp-affiliate';
-    const LEGACY_KEY = 'rewards-legacy';
+    const LEGACY = [
+        'rewards-legacy'       => 'wp-affiliate',
+        'rewards-legacy-relay' => 'relay-affiliate-marketing',
+    ];
 
     const PER_PAGE = 10;
 
@@ -81,19 +84,22 @@ class Rewards
     {
         $vars[self::KEY] = self::slug();
 
-        if (self::slug() !== self::LEGACY_SLUG) {
-            $vars[self::LEGACY_KEY] = self::LEGACY_SLUG;
+        foreach (self::LEGACY as $key => $slug) {
+            if (self::slug() !== $slug) {
+                $vars[$key] = $slug;
+            }
         }
 
         return $vars;
     }
 
     /**
-     * Las reglas de reescritura solo se regeneran cuando cambia el slug.
+     * Las reglas de reescritura solo se regeneran cuando cambian las direcciones
+     * (la nueva o las antiguas que se redirigen) o la version.
      */
     public static function maybeFlushRewrites()
     {
-        $signature = self::slug() . '|' . WPAFF_VERSION;
+        $signature = md5(self::slug() . '|' . implode(',', self::LEGACY) . '|' . WPAFF_VERSION);
 
         if (get_option('wpaff_rewards_rewrite') !== $signature) {
             flush_rewrite_rules(false);
@@ -107,7 +113,9 @@ class Rewards
 
     public static function menuItems($items)
     {
-        unset($items[self::LEGACY_KEY]);
+        foreach (array_keys(self::LEGACY) as $legacyKey) {
+            unset($items[$legacyKey]);
+        }
 
         $affiliate = RewardsData::currentAffiliate();
 
@@ -148,10 +156,12 @@ class Rewards
             return;
         }
 
-        // Enlaces antiguos (/mi-cuenta/wp-affiliate/) a la nueva pestaña.
-        if (isset($wp->query_vars[self::LEGACY_KEY])) {
-            wp_safe_redirect(self::url(), 301);
-            exit;
+        // Enlaces antiguos (/mi-cuenta/wp-affiliate/, /mi-cuenta/relay-affiliate-marketing/).
+        foreach (array_keys(self::LEGACY) as $legacyKey) {
+            if (isset($wp->query_vars[$legacyKey])) {
+                wp_safe_redirect(self::url(), 301);
+                exit;
+            }
         }
 
         if (!isset($wp->query_vars[self::KEY])) {
