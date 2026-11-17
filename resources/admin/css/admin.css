@@ -211,6 +211,10 @@
     margin: 0 0 8px;
 }
 
+/* WordPress alinea a la izquierda los th de .widefat; las columnas numéricas
+   van a la derecha también en cabecera y pie para que cuadren. */
+.wpaff-wrap .widefat th.wpaff-num,
+.wpaff-wrap .widefat td.wpaff-num,
 .wpaff-num {
     text-align: right;
     font-variant-numeric: tabular-nums;
