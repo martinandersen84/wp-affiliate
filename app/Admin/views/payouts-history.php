@@ -15,6 +15,7 @@ use WPAffiliate\App\Admin\Helper;
 $sources = [
     ''       => __('Todos los métodos', 'wp-affiliate'),
     'manual' => __('Manual', 'wp-affiliate'),
+    'wallet' => __('Wallet', 'wp-affiliate'),
     'coupon' => __('Cupón', 'wp-affiliate'),
 ];
 ?>

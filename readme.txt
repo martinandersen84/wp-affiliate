@@ -4,7 +4,7 @@ Tags: woocommerce, affiliate, comisiones, cupones, marketing
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.3
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,6 +45,16 @@ mantenimiento desde 2025. Respecto al original:
 4. Revisa **WP Affiliate → Ajustes**, en particular la aprobación automática de comisiones.
 
 == Changelog ==
+
+= 0.4.0 =
+* Cobro en el wallet: botón «Pasar a mi wallet» en Recompensas > Datos de cobro.
+  Abona al momento el saldo (moneda base de la tienda) en WP Simple Wallet y lo
+  registra como pago con método «Wallet». Pago y abono van en la misma transacción.
+  Si el afiliado no tenía wallet, se activa sin saldo negativo. Ajuste para
+  desactivarlo en Ajustes > Panel del cliente.
+* «Solicitar pago» pasa a «Solicitar pago por PayPal» (también en el email a la tienda).
+* El email de PayPal se muestra como etiqueta; para cambiarlo hay que pulsar
+  «Cambiar email de PayPal».
 
 = 0.3.0 =
 * Botón «Solicitar pago» en Recompensas > Datos de cobro (y acceso desde el saldo):

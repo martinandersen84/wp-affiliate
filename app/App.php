@@ -30,6 +30,7 @@ class App extends Container
             Admin\Menu::init();
             Front\Rewards::init();
             Services\CouponRules::init();
+            Services\WalletTransfer::init();
 
             static::registerShortCodes();
             do_action('wpaff_after_init');

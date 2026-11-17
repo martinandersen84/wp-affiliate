@@ -196,6 +196,28 @@ $autoApprove = !empty($affiliate['general']['auto_approve_commission']);
                 <p class="description"><?php esc_html_e('El enlace cambia con el código y el código y el enlace anteriores dejan de funcionar. Un cambio cada 24 horas como máximo.', 'wp-affiliate'); ?></p>
             </td>
         </tr>
+
+        <tr>
+            <th scope="row"><?php esc_html_e('Cobro en el wallet', 'wp-affiliate'); ?></th>
+            <td>
+                <label>
+                    <input type="checkbox" name="account_allow_wallet_transfer" value="1"
+                        <?php checked(\WPAffiliate\App\Services\Settings::get('account_settings.allow_wallet_transfer', true) !== false); ?>>
+                    <?php esc_html_e('Los afiliados pueden pasar su saldo al wallet y gastarlo al momento en la tienda', 'wp-affiliate'); ?>
+                </label>
+                <p class="description">
+                    <?php if (\WPAffiliate\App\Services\WalletTransfer::walletInstalled()) : ?>
+                        <?php echo esc_html(sprintf(
+                            /* translators: %s: moneda */
+                            __('Usa WP Simple Wallet. Se transfiere el saldo en %s; si el afiliado no tenía el wallet activo, se activa sin saldo negativo.', 'wp-affiliate'),
+                            \WPAffiliate\App\Services\WalletTransfer::currency()
+                        )); ?>
+                    <?php else : ?>
+                        <?php esc_html_e('Necesita el plugin WP Simple Wallet activo.', 'wp-affiliate'); ?>
+                    <?php endif; ?>
+                </p>
+            </td>
+        </tr>
     </table>
 
     <h2><?php esc_html_e('Registro de afiliados', 'wp-affiliate'); ?></h2>

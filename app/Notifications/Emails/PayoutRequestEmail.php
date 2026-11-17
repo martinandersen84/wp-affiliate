@@ -22,7 +22,7 @@ class PayoutRequestEmail extends WC_Email
     {
         $this->id             = 'wpaff_payout_request_email';
         $this->title          = __('Solicitud de pago de afiliado', 'wp-affiliate');
-        $this->description    = __('Se envía a la tienda cuando un afiliado pulsa «Solicitar pago» en su panel de Recompensas.', 'wp-affiliate');
+        $this->description    = __('Se envía a la tienda cuando un afiliado pulsa «Solicitar pago por PayPal» en su panel de Recompensas.', 'wp-affiliate');
         $this->customer_email = false;
         $this->template_html  = 'affiliate-payout-request.php';
         $this->template_plain = 'plain/affiliate-payout-request.php';
@@ -54,12 +54,12 @@ class PayoutRequestEmail extends WC_Email
 
     public function get_default_subject()
     {
-        return __('[{site_title}] {affiliate_name} solicita el pago de sus comisiones', 'wp-affiliate');
+        return __('[{site_title}] {affiliate_name} solicita el pago de sus comisiones por PayPal', 'wp-affiliate');
     }
 
     public function get_default_heading()
     {
-        return __('Solicitud de pago', 'wp-affiliate');
+        return __('Solicitud de pago por PayPal', 'wp-affiliate');
     }
 
     public function init_form_fields()

@@ -5,6 +5,7 @@ namespace WPAffiliate\App\Front;
 use WPAffiliate\App\Services\PayoutRequests;
 use WPAffiliate\App\Services\ReferralCodes;
 use WPAffiliate\App\Services\Settings;
+use WPAffiliate\App\Services\WalletTransfer;
 use WPAffiliate\Core\Models\Affiliate;
 
 defined('ABSPATH') or exit;
@@ -189,6 +190,12 @@ class Rewards
             return;
         }
 
+        if ($action === 'wallet_transfer') {
+            self::handleWalletTransfer($affiliate);
+
+            return;
+        }
+
         if (!$affiliate || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'] ?? '')), 'wpaff_rewards_details')) {
             wc_add_notice(__('No se han podido guardar los cambios. Vuelve a intentarlo.', 'wp-affiliate'), 'error');
             wp_safe_redirect(self::url(['view' => 'details']));
@@ -198,8 +205,8 @@ class Rewards
         $email = sanitize_email(wp_unslash($_POST['payment_email'] ?? ''));
 
         if (!empty($_POST['payment_email']) && !is_email($email)) {
-            wc_add_notice(__('Introduce un email válido para recibir los pagos.', 'wp-affiliate'), 'error');
-            wp_safe_redirect(self::url(['view' => 'details']));
+            wc_add_notice(__('Introduce un email de PayPal válido.', 'wp-affiliate'), 'error');
+            wp_safe_redirect(self::url(['view' => 'details', 'edit' => 'email']));
             exit;
         }
 
@@ -208,8 +215,31 @@ class Rewards
             ['id' => (int)$affiliate->id]
         );
 
-        wc_add_notice(__('Datos de cobro guardados.', 'wp-affiliate'));
+        wc_add_notice(__('Email de PayPal guardado.', 'wp-affiliate'));
         wp_safe_redirect(self::url(['view' => 'details']));
+        exit;
+    }
+
+    private static function handleWalletTransfer($affiliate)
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- se verifica aqui
+        $nonce = sanitize_text_field(wp_unslash($_POST['_wpnonce'] ?? ''));
+        $back = self::url(['view' => 'details']);
+
+        if (!$affiliate || $affiliate->status !== 'approved' || !wp_verify_nonce($nonce, 'wpaff_rewards_wallet')) {
+            wc_add_notice(__('No se ha podido pasar el saldo al wallet. Vuelve a intentarlo.', 'wp-affiliate'), 'error');
+            wp_safe_redirect($back);
+            exit;
+        }
+
+        [$ok, $message] = WalletTransfer::transfer($affiliate, get_current_user_id());
+
+        if ($ok && ($walletUrl = WalletTransfer::walletUrl())) {
+            $message .= ' <a href="' . esc_url($walletUrl) . '" class="button wc-forward">' . esc_html__('Ver mi wallet', 'wp-affiliate') . '</a>';
+        }
+
+        wc_add_notice($message, $ok ? 'success' : 'error');
+        wp_safe_redirect($back);
         exit;
     }
 
@@ -326,6 +356,12 @@ class Rewards
             'total'        => 0,
             'payable'      => PayoutRequests::payableBalances($affiliate->id),
             'requestedAt'  => PayoutRequests::openRequestAt($affiliate),
+            'wallet'       => WalletTransfer::enabled() ? [
+                'amount'   => WalletTransfer::availableAmount($affiliate->id),
+                'currency' => WalletTransfer::currency(),
+            ] : null,
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            'editEmail'    => isset($_GET['edit']) && $_GET['edit'] === 'email',
         ];
 
         if ($view === 'activity') {
@@ -443,6 +479,7 @@ class Rewards
             'manual'  => __('Transferencia', 'wp-affiliate'),
             'offline' => __('Transferencia', 'wp-affiliate'),
             'coupon'  => __('Cupón', 'wp-affiliate'),
+            'wallet'  => __('Wallet', 'wp-affiliate'),
         ];
 
         return $labels[$source] ?? ucfirst((string)$source);
