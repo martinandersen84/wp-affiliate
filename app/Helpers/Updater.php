@@ -15,7 +15,7 @@ use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 class Updater
 {
     /**
-     * Repositorio del que se descargan las actualizaciones.
+     * Repositorio publico del que se descargan las actualizaciones (sin token).
      */
     const REPOSITORY = 'https://github.com/martinandersen84/wp-affiliate/';
 
@@ -57,55 +57,6 @@ class Updater
         }
 
         self::$checker->setBranch(self::BRANCH);
-
-        $token = self::getToken();
-
-        if (!empty($token)) {
-            self::$checker->setAuthentication($token);
-        }
-    }
-
-    /**
-     * Token de GitHub, solo necesario si el repositorio es privado.
-     *
-     * Se puede definir en wp-config.php:
-     *   define('WPAFF_GITHUB_TOKEN', 'ghp_xxx');
-     */
-    public static function getToken()
-    {
-        if (defined('WPAFF_GITHUB_TOKEN') && WPAFF_GITHUB_TOKEN) {
-            return WPAFF_GITHUB_TOKEN;
-        }
-
-        return get_option('wpaff_github_token', '');
-    }
-
-    /**
-     * El token esta fijado en wp-config.php y no se puede editar desde el panel.
-     */
-    public static function tokenIsConstant()
-    {
-        return defined('WPAFF_GITHUB_TOKEN') && WPAFF_GITHUB_TOKEN;
-    }
-
-    /**
-     * Version enmascarada del token, para mostrarla sin exponerla.
-     */
-    public static function maskedToken()
-    {
-        $token = self::getToken();
-
-        if (empty($token)) {
-            return '';
-        }
-
-        $length = strlen($token);
-
-        if ($length <= 8) {
-            return str_repeat('*', $length);
-        }
-
-        return substr($token, 0, 4) . str_repeat('*', $length - 8) . substr($token, -4);
     }
 
     /**

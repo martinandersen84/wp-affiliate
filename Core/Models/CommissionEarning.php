@@ -33,6 +33,8 @@ class CommissionEarning extends Model
                       show_commission boolean default 1,
                       commission_currency VARCHAR(255) NOT NULL,
                       reason TEXT NULL,
+                      affiliate_note TEXT NULL,
+                      affiliate_note_auto TINYINT(1) NOT NULL DEFAULT 0,
                       type VARCHAR(255) default 'commission' NOT NULL,
                       status VARCHAR(255) NOT NULL,
                       date_created TIMESTAMP NOT NULL,

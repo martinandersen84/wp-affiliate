@@ -92,28 +92,26 @@ $autoApprove = !empty($affiliate['general']['auto_approve_commission']);
         </tr>
 
         <tr>
-            <th scope="row"><?php esc_html_e('Estados que generan comisión', 'wp-affiliate'); ?></th>
+            <th scope="row"><label for="successful_order_status"><?php esc_html_e('Estados que generan comisión', 'wp-affiliate'); ?></label></th>
             <td>
-                <?php foreach ($statusOptions as $value => $label) : ?>
-                    <label class="wpaff-checkbox-inline">
-                        <input type="checkbox" name="successful_order_status[]" value="<?php echo esc_attr($value); ?>"
-                            <?php checked(in_array($value, $successStatuses, true)); ?>>
-                        <?php echo esc_html($label); ?>
-                    </label>
-                <?php endforeach; ?>
+                <select name="successful_order_status[]" id="successful_order_status" class="wc-enhanced-select wpaff-status-select" multiple
+                        data-placeholder="<?php esc_attr_e('Elige los estados que generan la comisión', 'wp-affiliate'); ?>">
+                    <?php foreach ($statusOptions as $value => $label) : ?>
+                        <option value="<?php echo esc_attr($value); ?>" <?php selected(in_array($value, $successStatuses, true)); ?>><?php echo esc_html($label); ?></option>
+                    <?php endforeach; ?>
+                </select>
             </td>
         </tr>
 
         <tr>
-            <th scope="row"><?php esc_html_e('Estados que anulan la comisión', 'wp-affiliate'); ?></th>
+            <th scope="row"><label for="failure_order_status"><?php esc_html_e('Estados que anulan la comisión', 'wp-affiliate'); ?></label></th>
             <td>
-                <?php foreach ($statusOptions as $value => $label) : ?>
-                    <label class="wpaff-checkbox-inline">
-                        <input type="checkbox" name="failure_order_status[]" value="<?php echo esc_attr($value); ?>"
-                            <?php checked(in_array($value, $failureStatuses, true)); ?>>
-                        <?php echo esc_html($label); ?>
-                    </label>
-                <?php endforeach; ?>
+                <select name="failure_order_status[]" id="failure_order_status" class="wc-enhanced-select wpaff-status-select" multiple
+                        data-placeholder="<?php esc_attr_e('Elige los estados que anulan la comisión', 'wp-affiliate'); ?>">
+                    <?php foreach ($statusOptions as $value => $label) : ?>
+                        <option value="<?php echo esc_attr($value); ?>" <?php selected(in_array($value, $failureStatuses, true)); ?>><?php echo esc_html($label); ?></option>
+                    <?php endforeach; ?>
+                </select>
             </td>
         </tr>
     </table>
@@ -368,32 +366,6 @@ $autoApprove = !empty($affiliate['general']['auto_approve_commission']);
             </td>
         </tr>
 
-        <tr>
-            <th scope="row"><label for="github_token"><?php esc_html_e('Token de GitHub', 'wp-affiliate'); ?></label></th>
-            <td>
-                <?php if (Updater::tokenIsConstant()) : ?>
-                    <p>
-                        <code><?php echo esc_html(Updater::maskedToken()); ?></code>
-                        <span class="wpaff-badge wpaff-badge--approved"><?php esc_html_e('Definido en wp-config.php', 'wp-affiliate'); ?></span>
-                    </p>
-                    <p class="description">
-                        <?php esc_html_e('Al estar en wp-config.php, este campo no se puede editar desde aquí.', 'wp-affiliate'); ?>
-                    </p>
-                <?php else : ?>
-                    <input type="text" name="github_token" id="github_token" class="regular-text" autocomplete="off"
-                           value="<?php echo esc_attr(Updater::maskedToken()); ?>">
-                    <p class="description">
-                        <?php esc_html_e('Obligatorio mientras el repositorio sea privado: sin token, WordPress no verá las actualizaciones. Usa un token de acceso personal con permiso de solo lectura sobre el repositorio.', 'wp-affiliate'); ?>
-                    </p>
-                <?php endif; ?>
-
-                <?php if (!Updater::getToken()) : ?>
-                    <div class="notice notice-warning inline">
-                        <p><?php esc_html_e('No hay ningún token configurado. Si el repositorio es privado, las actualizaciones automáticas no funcionarán.', 'wp-affiliate'); ?></p>
-                    </div>
-                <?php endif; ?>
-            </td>
-        </tr>
     </table>
 
     <?php submit_button(__('Guardar ajustes', 'wp-affiliate')); ?>

@@ -64,9 +64,23 @@ use WPAffiliate\App\Admin\Helper;
         </tr>
 
         <tr>
-            <th scope="row"><label for="reason"><?php esc_html_e('Motivo', 'wp-affiliate'); ?></label></th>
+            <th scope="row"><label for="affiliate_note"><?php esc_html_e('Nota para el afiliado', 'wp-affiliate'); ?></label></th>
+            <td>
+                <textarea name="affiliate_note" id="affiliate_note" rows="2" class="large-text"><?php echo esc_textarea((string)($commission->affiliate_note ?? '')); ?></textarea>
+                <p class="description">
+                    <?php if (!empty($commission->affiliate_note_auto)) : ?>
+                        <span class="wpaff-badge"><?php esc_html_e('Automática', 'wp-affiliate'); ?></span>
+                    <?php endif; ?>
+                    <?php esc_html_e('El afiliado la ve junto a esta comisión en su panel. Se rellena sola al anularse (pedido cancelado, reembolsado...); si la cambias, se queda tu texto.', 'wp-affiliate'); ?>
+                </p>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row"><label for="reason"><?php esc_html_e('Nota interna', 'wp-affiliate'); ?></label></th>
             <td>
                 <textarea name="reason" id="reason" rows="3" class="large-text"><?php echo esc_textarea($commission->reason); ?></textarea>
+                <p class="description"><?php esc_html_e('Solo la ves tú.', 'wp-affiliate'); ?></p>
             </td>
         </tr>
     </table>

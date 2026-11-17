@@ -4,6 +4,7 @@ namespace WPAffiliate\App\Admin;
 
 defined('ABSPATH') or exit;
 
+use WPAffiliate\App\Services\CommissionNotes;
 use WPAffiliate\App\Helpers\Functions;
 use WPAffiliate\App\Services\Database;
 use WPAffiliate\Core\Models\Affiliate;
@@ -38,6 +39,7 @@ class Commissions
             $reason      = $data['reason'] ?: __('Comisión creada manualmente', 'wp-affiliate');
             $status      = $data['status'] ?? CommissionEarning::PENDING;
             $wcOrderId   = !empty($data['wc_order_id']) ? (int)$data['wc_order_id'] : null;
+            $note        = trim((string)($data['affiliate_note'] ?? ''));
 
             if (!Affiliate::query()->find($affiliateId)) {
                 throw new \Exception(__('Afiliado no encontrado', 'wp-affiliate'));
@@ -66,6 +68,8 @@ class Commissions
                 'show_commission'     => 1,
                 'status'              => $status,
                 'reason'              => $reason,
+                'affiliate_note'      => $note !== '' ? $note : null,
+                'affiliate_note_auto' => 0,
                 'type'                => 'commission',
                 'date_created'        => Functions::currentUTCTime(),
                 'created_at'          => Functions::currentUTCTime(),
@@ -101,6 +105,8 @@ class Commissions
             $newAmount = isset($data['commission_amount']) ? (float)$data['commission_amount'] : (float)$commission->commission_amount;
             $newStatus = $data['status'] ?? $commission->status;
             $newReason = $data['reason'] ?? $commission->reason;
+            $postedNote = array_key_exists('affiliate_note', $data) ? trim((string)$data['affiliate_note']) : null;
+            $currentNote = trim((string)($commission->affiliate_note ?? ''));
 
             if ($newAmount <= 0) {
                 throw new \Exception(__('El importe debe ser mayor que 0', 'wp-affiliate'));
@@ -123,6 +129,15 @@ class Commissions
             ], ['id' => $commissionId]);
 
             self::reconcileBalance($affId, $currency, $commissionId, $oldStatus, $newStatus, $oldAmount, $newAmount);
+
+            if ($oldStatus !== $newStatus) {
+                CommissionNotes::afterStatusChange($commissionId, $newStatus);
+            }
+
+            // Nota para el afiliado editada a mano.
+            if ($postedNote !== null && $postedNote !== $currentNote) {
+                CommissionNotes::setManual($commissionId, $postedNote);
+            }
 
             if ($oldStatus !== $newStatus) {
                 self::notifyAffiliate($commissionId, $affId, $newStatus);
@@ -177,6 +192,8 @@ class Commissions
                 $amount,
                 $amount
             );
+
+            CommissionNotes::afterStatusChange($commission->id, $newStatus);
 
             self::notifyAffiliate($commission->id, $commission->affiliate_id, $newStatus);
 

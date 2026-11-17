@@ -124,7 +124,15 @@ $statusTabs = [
                         <td class="wpaff-num">
                             <strong><?php echo esc_html(Helper::formatMoney($row->commission_amount, $row->commission_currency)); ?></strong>
                         </td>
-                        <td><?php echo wp_kses_post(Helper::statusBadge($row->status)); ?></td>
+                        <td>
+                            <?php echo wp_kses_post(Helper::statusBadge($row->status)); ?>
+                            <?php if (!empty($row->affiliate_note)) : ?>
+                                <div class="wpaff-note" title="<?php esc_attr_e('Nota visible para el afiliado', 'wp-affiliate'); ?>">
+                                    <span class="dashicons dashicons-format-chat" aria-hidden="true"></span>
+                                    <?php echo esc_html($row->affiliate_note); ?>
+                                </div>
+                            <?php endif; ?>
+                        </td>
                         <td><?php echo esc_html(Helper::formatDate($row->date_created)); ?></td>
                         <td class="wpaff-row-actions">
                             <a href="<?php echo esc_url(Helper::url('commissions', ['action' => 'edit', 'id' => $row->id])); ?>">

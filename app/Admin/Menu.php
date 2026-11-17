@@ -36,7 +36,8 @@ class Menu
     {
         add_action('admin_menu', [__CLASS__, 'registerMenu']);
         add_action('admin_init', [__CLASS__, 'handlePost']);
-        add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue']);
+        // Despues de WooCommerce, que registra selectWoo y sus estilos.
+        add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue'], 20);
     }
 
     public static function registerMenu()
@@ -105,6 +106,12 @@ class Menu
             [],
             WPAFF_VERSION
         );
+
+        // Selectores multiples con etiquetas: se usa el selectWoo de WooCommerce.
+        if (strpos($hook, 'settings') !== false && wp_script_is('wc-enhanced-select', 'registered')) {
+            wp_enqueue_script('wc-enhanced-select');
+            wp_enqueue_style('woocommerce_admin_styles');
+        }
     }
 
     /* ------------------------------------------------------------------ */
@@ -491,6 +498,7 @@ class Menu
             'currency'          => self::post('currency'),
             'wc_order_id'       => (int)self::post('wc_order_id', 0),
             'reason'            => self::postText('reason'),
+            'affiliate_note'    => self::postText('affiliate_note'),
             'status'            => self::post('status', CommissionEarning::PENDING),
         ]);
 
@@ -509,6 +517,7 @@ class Menu
             'commission_amount' => self::postAmount('commission_amount'),
             'status'            => self::post('status'),
             'reason'            => self::postText('reason'),
+            'affiliate_note'    => self::postText('affiliate_note'),
         ]);
 
         Helper::notice($msg, $ok ? 'success' : 'error');
