@@ -97,6 +97,7 @@ class SettingsForm
 
         $existing['label'] = $label ?: __('Recompensas', 'wp-affiliate');
         $existing['allow_code_change'] = !empty($post['account_allow_code_change']);
+        $existing['allow_wallet_transfer'] = !empty($post['account_allow_wallet_transfer']);
         $existing['endpoint'] = $endpoint ?: 'recompensas';
 
         return $existing;

@@ -403,3 +403,31 @@
 .rewards-panel__payout form {
     margin: 0;
 }
+
+.rewards-panel__payout-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1em 1.5em;
+    align-items: flex-start;
+}
+
+.rewards-panel__option {
+    display: flex;
+    flex-direction: column;
+    gap: .35em;
+    align-items: flex-start;
+    max-width: 16em;
+}
+
+.rewards-panel__option .rewards-panel__muted {
+    font-size: .85em;
+}
+
+.rewards-panel__payout-note {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.rewards-panel__paypal .rewards-panel__customize {
+    margin-top: .75em;
+}

@@ -20,7 +20,7 @@ do_action('woocommerce_email_header', $email_heading, $email); ?>
     <?php
     printf(
         /* translators: 1: nombre del afiliado, 2: importe(s) */
-        esc_html__('%1$s quiere cobrar su saldo pendiente: %2$s.', 'wp-affiliate'),
+        esc_html__('%1$s quiere cobrar por PayPal su saldo pendiente: %2$s.', 'wp-affiliate'),
         '<strong>' . esc_html($affiliate_name) . '</strong>',
         '<strong>' . esc_html(implode(' + ', $amounts)) . '</strong>'
     );
@@ -38,7 +38,7 @@ do_action('woocommerce_email_header', $email_heading, $email); ?>
             <td class="td" style="text-align: left;"><?php echo esc_html($account_email); ?></td>
         </tr>
         <tr>
-            <th class="td" scope="row" style="text-align: left;"><?php esc_html_e('Email para el pago', 'wp-affiliate'); ?></th>
+            <th class="td" scope="row" style="text-align: left;"><?php esc_html_e('Email de PayPal', 'wp-affiliate'); ?></th>
             <td class="td" style="text-align: left;"><?php echo esc_html($payment_email); ?></td>
         </tr>
         <tr>
