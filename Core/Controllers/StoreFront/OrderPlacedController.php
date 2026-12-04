@@ -5,6 +5,7 @@ namespace WPAffiliate\Core\Controllers\StoreFront;
 defined("ABSPATH") or exit;
 
 use WPAffiliate\App\Helpers\Functions;
+use WPAffiliate\App\Services\AffiliateUser;
 use WPAffiliate\App\Services\Settings;
 use WPAffiliate\Core\Models\Affiliate;
 use WPAffiliate\Core\Models\CommissionEarning;
@@ -57,14 +58,12 @@ class OrderPlacedController
             return;
         }
 
-        $billingEmail = $order->get_billing_email();
-
         $member = Member::query()->find($affiliate->member_id);
 
         if (empty($member)) return;
 
-        if ($member->email == $billingEmail) {
-            //Affiliate made a sale using their own link.
+        // Compra del propio afiliado, con su enlace o con su cupón: sin comisión.
+        if (static::isSelfPurchase($order, $affiliate, $member)) {
             return;
         }
 
@@ -142,8 +141,53 @@ class OrderPlacedController
         }
     }
 
+    /**
+     * El pedido lo hace el propio afiliado: el cliente es su usuario
+     * (wp_customer_id) o el email de facturación o de la cuenta del cliente es
+     * el suyo (sin distinguir mayúsculas ni espacios).
+     */
+    public static function isSelfPurchase(\WC_Order $order, $affiliate, $member = null)
+    {
+        $member = $member ?: Member::query()->find((int)$affiliate->member_id);
+        $customerId = (int)$order->get_customer_id();
+        $linkedId = (int)($affiliate->wp_customer_id ?? 0);
+
+        if ($customerId > 0 && $customerId === $linkedId) {
+            return true;
+        }
+
+        $own = [$member ? $member->email : ''];
+        $linkedUser = $linkedId > 0 ? get_userdata($linkedId) : null;
+
+        if ($linkedUser) {
+            $own[] = $linkedUser->user_email;
+        }
+
+        $buyer = [$order->get_billing_email()];
+        $customer = $customerId > 0 ? get_userdata($customerId) : null;
+
+        if ($customer) {
+            $buyer[] = $customer->user_email;
+        }
+
+        foreach ($buyer as $buyerEmail) {
+            foreach ($own as $ownEmail) {
+                if (AffiliateUser::sameEmail($buyerEmail, $ownEmail)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static function captureCommission($order, $wpaffOrder, $affiliate, $program)
     {
+        // Tambien en pedidos marcados antes de comprobarlo así.
+        if (static::isSelfPurchase($order, $affiliate)) {
+            return false;
+        }
+
         $commissionEarnings = CommissionEarning::query()
             ->where("affiliate_id = %d", [$affiliate->id])
             ->where("order_id = %d", [$wpaffOrder->id])

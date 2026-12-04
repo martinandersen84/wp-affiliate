@@ -6,6 +6,7 @@ defined("ABSPATH") or exit;
 
 use Cartrabbit\Request\Request;
 use WPAffiliate\App\Helpers\WC;
+use WPAffiliate\App\Services\AffiliateUser;
 use WPAffiliate\App\Services\Settings;
 use WPAffiliate\Core\Models\Affiliate;
 use WPAffiliate\Core\Models\AffiliateCoupon;
@@ -83,8 +84,11 @@ class CartController
 
         $billingEmail = null;
 
+        // El propio afiliado, con sesion.
+        $isOwnAffiliate = static::isAffiliateUser($affiliate);
+
         //Customer has session get the billing email and check whether the affiliate email and billing email are same
-        if ($customer) {
+        if ($customer && !$isOwnAffiliate) {
             $billingEmail = $customer->get_billing_email();
             $userEmail = $customer->get_email();
             $isOwnAffiliate = static::isOwnAffiliateCoupon($member, $billingEmail) || static::isOwnAffiliateCoupon($member, $userEmail);
@@ -152,13 +156,14 @@ class CartController
 
         $billingEmail = null;
 
-        $isOwnAffiliateCoupon = false;
+        // El propio afiliado, con sesion.
+        $isOwnAffiliateCoupon = static::isAffiliateUser($affiliate);
 
-        if (!empty($customer)) {
+        if (!$isOwnAffiliateCoupon && !empty($customer)) {
             $billingEmail = $customer->get_billing_email();
             $userEmail = $customer->get_email();
             $isOwnAffiliateCoupon = static::isOwnAffiliateCoupon($member, $billingEmail) || static::isOwnAffiliateCoupon($member, $userEmail);
-        } else if (!empty(\WPAffiliate\Core\Controllers\StoreFront\CouponController::$billing_email)) {
+        } else if (!$isOwnAffiliateCoupon && !empty(\WPAffiliate\Core\Controllers\StoreFront\CouponController::$billing_email)) {
             $billingEmail = \WPAffiliate\Core\Controllers\StoreFront\CouponController::$billing_email;
             $isOwnAffiliateCoupon = static::isOwnAffiliateCoupon($member, $billingEmail);
         }
@@ -179,6 +184,16 @@ class CartController
 
     public static function isOwnAffiliateCoupon($member, $email)
     {
-        return !empty($email) && $email == $member->email;
+        return !empty($email) && AffiliateUser::sameEmail($email, $member->email);
+    }
+
+    /**
+     * El usuario conectado es el del afiliado.
+     */
+    private static function isAffiliateUser($affiliate)
+    {
+        $userId = get_current_user_id();
+
+        return $userId > 0 && $userId === (int)($affiliate->wp_customer_id ?? 0);
     }
 }
