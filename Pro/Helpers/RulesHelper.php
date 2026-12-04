@@ -254,18 +254,18 @@ class RulesHelper
 
     public static function getItemAmountForBonusCalculation(\WC_Order_Item $item, $excludeTaxes)
     {
-        $lineItemTaxAmount = $item->get_total_tax();
+        // La comisión se calcula sobre el precio de la línea ANTES de cupones
+        // (subtotal), no sobre el precio ya descontado (total): el descuento del
+        // cupón de afiliado no reduce lo que cobra el afiliado.
+        $lineItemTaxAmount = (float)$item->get_subtotal_tax();
 
-        //        if customer want to issue commisison amount for each product need to update logi by using filter
-
-        $total_amount = $item->get_total() + $lineItemTaxAmount;
+        $total_amount = (float)$item->get_subtotal() + $lineItemTaxAmount;
 
         if ($excludeTaxes) {
-            // Get the tax data
             $total_amount -= $lineItemTaxAmount;
         }
 
-        return $total_amount;
+        return apply_filters('wpaff_rule_item_amount_for_commission', $total_amount, $item, $excludeTaxes);
     }
 
     public static function getAvailableRules($program_id, $affiliate_id)
