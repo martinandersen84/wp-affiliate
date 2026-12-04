@@ -123,7 +123,7 @@ class CommissionTierController
         if ($based_on == 'number_of_referrals') {
             $count = Customer::query()
                 ->select('count(*) as customer_count')
-                ->where("affiliate_id = $affiliateId")
+                ->where("affiliate_id = %d", [(int)$affiliateId])
                 ->where("created_at <= %s", [$wpaffOrder->created_at])
                 ->first();
 
@@ -131,14 +131,14 @@ class CommissionTierController
         } else if ($based_on == 'number_of_sales_count') {
             $count = Order::query()
                 ->select('count(*) as sales_count')
-                ->where("affiliate_id = $affiliateId")
+                ->where("affiliate_id = %d", [(int)$affiliateId])
                 ->where("created_at <= %s", [$wpaffOrder->created_at])
                 ->first();
             $value = $count->sales_count;
         } else if ($based_on == 'total_sales_amount') {
             $count = Order::query()
                 ->select('sum(calculated_total_amount) as sales_amount')
-                ->where("affiliate_id = $affiliateId")
+                ->where("affiliate_id = %d", [(int)$affiliateId])
                 ->where("currency = %s", [$currency])
                 ->where("created_at <= %s", [$wpaffOrder->created_at])
                 ->first();

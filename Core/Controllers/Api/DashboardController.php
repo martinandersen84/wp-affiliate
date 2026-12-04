@@ -100,7 +100,8 @@ class DashboardController
                 ->leftJoin($memberTable, "$memberTable.id = $customerTable.member_id")
                 ->leftJoin("$memberTable as affiliates", "affiliates.id = {$affiliateTable}.member_id")
                 ->when(!empty($orderStatuses), function (Database $query) use ($orderTable, $orderStatuses) {
-                    return $query->where("{$orderTable}.order_status in ('" . implode("','", $orderStatuses) . "')");
+                    $orderStatuses = array_values((array)$orderStatuses);
+                    return $query->where("{$orderTable}.order_status in (" . implode(',', array_fill(0, count($orderStatuses), '%s')) . ")", $orderStatuses);
                 })
                 ->when(!empty($search), function (Database $query) use ($search, $memberTable, $orderTable) {
                     return $query->nameLike("{$memberTable}.first_name", "{$memberTable}.last_name", $search)
@@ -147,7 +148,8 @@ class DashboardController
                 ->leftJoin($affiliateTable, "$affiliateTable.id = $orderTable.affiliate_id")
                 ->leftJoin("$memberTable as affiliate_member", "affiliate_member.id = {$affiliateTable}.member_id")
                 ->when(!empty($commissionStatuses), function (Database $query) use ($commissionEarningTable, $commissionStatuses) {
-                    return $query->where("{$commissionEarningTable}.status in ('" . implode("','", $commissionStatuses) . "')");
+                    $commissionStatuses = array_values((array)$commissionStatuses);
+                    return $query->where("{$commissionEarningTable}.status in (" . implode(',', array_fill(0, count($commissionStatuses), '%s')) . ")", $commissionStatuses);
                 })
                 ->when(!empty($search), function (Database $query) use ($search, $affiliateTable, $orderTable) {
                     return $query->nameLike("affiliate_member.first_name", "affiliate_member.last_name", $search)

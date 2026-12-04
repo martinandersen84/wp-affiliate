@@ -77,7 +77,7 @@ class ProgramController
             $successfulOrderStatus = implode("','", $successfulOrderStatus);
             $query = Program::query()->select(
                 "
-            (select sum(commission_amount) from $commissionEarningTable where {$commissionEarningTable}.program_id = $programTableName.id and {$commissionEarningTable}.status = 'approved' and {$commissionEarningTable}.commission_currency = '$rwpCurrency')  as affiliate_commissions,
+            (select sum(commission_amount) from $commissionEarningTable where {$commissionEarningTable}.program_id = $programTableName.id and {$commissionEarningTable}.status = 'approved' and {$commissionEarningTable}.commission_currency = '" . esc_sql($rwpCurrency) . "')  as affiliate_commissions,
             COALESCE(SUM($orderTableName.total_amount),0) as total_revenue, 
             (select count({$affiliateTable}.id) from $affiliateTable where {$affiliateTable}.program_id = $programTableName.id) as total_affiliates,
                                     {$programTableName}.id as program_id, 
@@ -96,7 +96,7 @@ class ProgramController
                 ->leftJoin($affiliateTable, "{$affiliateTable}.program_id = {$programTableName}.id")
                 ->leftJoin($commissionTierTable, "{$commissionTierTable}.program_id = {$programTableName}.id")
                 ->leftJoin($customerDiscountTable, "{$customerDiscountTable}.program_id = {$programTableName}.id")
-                ->leftJoin($orderTableName, "{$orderTableName}.affiliate_id = {$affiliateTable}.id AND {$orderTableName}.currency = '{$rwpCurrency}' AND {$orderTableName}.order_status IN ('" . $successfulOrderStatus . "')")
+                ->leftJoin($orderTableName, "{$orderTableName}.affiliate_id = {$affiliateTable}.id AND {$orderTableName}.currency = '" . esc_sql($rwpCurrency) . "' AND {$orderTableName}.order_status IN ('" . $successfulOrderStatus . "')")
                 ->when(!empty($status), function (Database $query) use ($status, $programTableName) {
                     return $query->where("{$programTableName}.status = %s", [$status]);
                 })
@@ -274,7 +274,7 @@ class ProgramController
 
             $isUpdated = Program::query()->update($programData, ['id' => $programId]);
 
-            $commissionTier = CommissionTier::query()->where("program_id = {$programId}")->firstOrFail();
+            $commissionTier = CommissionTier::query()->where("program_id = %d", [(int)$programId])->firstOrFail();
 
             $commissionTierData = [];
 
@@ -300,7 +300,7 @@ class ProgramController
 
             $commissionTierUpdated = CommissionTier::query()->update($commissionTierData, ['id' => $commissionTier->id]);
 
-            $customerDiscount = CustomerDiscount::query()->where("program_id = {$programId}")->firstOrFail();
+            $customerDiscount = CustomerDiscount::query()->where("program_id = %d", [(int)$programId])->firstOrFail();
 
             $options = $request->get('customer_discount_options');
 
@@ -368,9 +368,9 @@ class ProgramController
 
             $program = Program::query()->findOrFail($programId);
 
-            $commissionTier = CommissionTier::query()->where("program_id = {$programId}")->firstOrFail();
+            $commissionTier = CommissionTier::query()->where("program_id = %d", [(int)$programId])->firstOrFail();
 
-            $customerDiscount = CustomerDiscount::query()->where("program_id = {$programId}")->firstOrFail();
+            $customerDiscount = CustomerDiscount::query()->where("program_id = %d", [(int)$programId])->firstOrFail();
 
             return ProgramResource::resource([$program, $commissionTier, $customerDiscount]);
         } catch (ModelNotFoundException $exception) {

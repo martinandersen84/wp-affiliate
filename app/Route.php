@@ -4,10 +4,8 @@ namespace WPAffiliate\App;
 
 defined("ABSPATH") or exit;
 
-use WPAffiliate\App\Admin\Helper;
 use WPAffiliate\App\Helpers\Functions;
 use WPAffiliate\App\Helpers\PluginHelper;
-use WPAffiliate\App\Helpers\WordpressHelper;
 use WPAffiliate\App\Hooks\AdminHooks;
 use WPAffiliate\App\Hooks\AssetsActions;
 use WPAffiliate\App\Hooks\CustomHooks;
@@ -48,39 +46,14 @@ class Route
 
         $method = $request->get('method');
 
-        $isAuthRoute = false;
+        // Con sesion solo quedan las mismas rutas que sin ella (registro,
+        // visitas, provincias). La API del antiguo panel Vue de WPRelay
+        // (auth-api.php de Core y Pro) se ha quitado: el panel es PHP nativo y
+        // ni el panel ni el front la usaban.
         $handlers = require(PluginHelper::pluginRoutePath() . '/guest-api.php');
 
         if (wpaff_app()->get('is_pro_plugin')) {
             $handlers = array_merge($handlers, require(PluginHelper::pluginRoutePath(true) . '/guest-api.php'));
-        }
-
-        if (!isset($handlers[$method])) {
-            //loading auth routes
-            $handlers = PluginHelper::getAuthRoutes();
-
-            if (wpaff_app()->get('is_pro_plugin')) {
-                $handlers = array_merge($handlers, require(PluginHelper::pluginRoutePath(true) . '/auth-api.php'));
-            }
-
-            $isAuthRoute = true;
-        }
-
-        if ($isAuthRoute) {
-            // Las rutas de autenticado son la API del antiguo panel de WPRelay:
-            // crean afiliados, aprueban comisiones, registran pagos y cambian
-            // ajustes. Solo para quien gestiona la tienda. Antes bastaba con
-            // estar conectado y un nonce cuya accion elegia quien llamaba.
-            if (!current_user_can(Helper::CAPABILITY)) {
-                Response::error(['message' => __('No tienes permisos para esta acción.', 'wp-affiliate')], 403);
-            }
-
-            $nonce_key = $request->get('_wp_nonce_key');
-            $nonce = $request->get('_wp_nonce');
-
-            if ($method != 'get_local_data') {
-                static::verifyNonce($nonce_key, $nonce); // to verify nonce
-            }
         }
 
         if (!isset($handlers[$method])) {
@@ -112,13 +85,6 @@ class Route
         $targetAction = $handlers[$method];
 
         return static::handleRequest($targetAction, $request);
-    }
-
-    private static function verifyNonce($nonceKey, $nonce)
-    {
-        if (empty($nonce) || !WordpressHelper::verifyNonce($nonceKey, $nonce)) {
-            Response::error(['message' => __('Security Check Failed', 'wp-affiliate')]);
-        }
     }
 
 

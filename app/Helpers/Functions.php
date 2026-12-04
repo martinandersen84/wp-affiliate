@@ -129,7 +129,9 @@ class Functions
     {
         $request = Route::getRequestObject();
 
+        // Solo un codigo de moneda: el panel antiguo lo metia tal cual en SQL.
         $currency = $request->get('wpaff_currency');
+        $currency = is_string($currency) ? preg_replace('/[^A-Za-z0-9_\-]/', '', $currency) : '';
 
         if (empty($currency)) {
             $currency = get_woocommerce_currency();

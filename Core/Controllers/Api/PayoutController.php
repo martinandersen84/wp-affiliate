@@ -286,7 +286,8 @@ class PayoutController
                 ->leftJoin("{$couponPayoutTable}", "{$couponPayoutTable}.payout_id = {$payoutTable}.id")
                 ->where("{$payoutTable}.currency = %s", [$rwpCurrency])
                 ->when(!empty($status), function (Database $query) use ($payoutTable, $status) {
-                    return $query->where("{$payoutTable}.status in ('" . implode("','", $status) . "')");
+                    $status = array_values((array)$status);
+                    return $query->where("{$payoutTable}.status in (" . implode(',', array_fill(0, count($status), '%s')) . ")", $status);
                 })
                 ->when($search, function ($query) use ($memberTable, $search) {
                     return $query->nameLike("$memberTable.first_name", "$memberTable.last_name", $search)

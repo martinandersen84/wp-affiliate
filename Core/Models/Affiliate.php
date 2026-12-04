@@ -101,7 +101,7 @@ class Affiliate extends Model
 
     public static function createCoupon($affiliate, $program)
     {
-        $customerDiscount = CustomerDiscount::query()->where("program_id = {$program->id}")->first();
+        $customerDiscount = CustomerDiscount::query()->where("program_id = %d", [(int)$program->id])->first();
 
         $couponData = static::getWooCommerceCouponData($affiliate, $program, $customerDiscount);
 
