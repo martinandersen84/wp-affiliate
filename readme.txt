@@ -4,7 +4,7 @@ Tags: woocommerce, affiliate, comisiones, cupones, marketing
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.3
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,6 +45,12 @@ mantenimiento desde 2025. Respecto al original:
 4. Revisa **WP Affiliate → Ajustes**, en particular la aprobación automática de comisiones.
 
 == Changelog ==
+
+= 0.4.1 =
+* La comisión por reglas se calcula sobre el precio de cada producto antes del cupón
+  (subtotal de línea), no sobre el precio ya descontado.
+* «Base comisionable» corregida: productos antes de cupones, sin cuotas de pago (recargo
+  de PayPal) y sin restar dos veces el IVA del envío.
 
 = 0.4.0 =
 * Cobro en el wallet: botón «Pasar a mi wallet» en Recompensas > Datos de cobro.

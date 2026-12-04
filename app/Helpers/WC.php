@@ -218,19 +218,27 @@ class WC
         $excludeShipping = (bool)Settings::get('general_settings.commission_settings.exclude_shipping', false);
         $excludeTaxes = (bool)Settings::get('general_settings.commission_settings.exclude_taxes', false);
 
-        //with tax and with shipping
-        $orderTotal = $order->get_total();
+        // Base comisionable: productos a precio antes de cupones (subtotal de línea).
+        // Las cuotas (p. ej. el recargo de PayPal) no cuentan. Antes se partía de
+        // get_total(), que incluía cuotas, restaba el descuento y quitaba dos veces
+        // el IVA del envío.
+        $orderTotal = 0.0;
 
-        if ($excludeTaxes) {
-            $orderTotal -= $order->get_total_tax();
+        foreach ($order->get_items('line_item') as $item) {
+            $orderTotal += (float)$item->get_subtotal();
+            if (!$excludeTaxes) {
+                $orderTotal += (float)$item->get_subtotal_tax();
+            }
         }
 
-        if ($excludeShipping) {
-            $orderTotal -= $order->get_shipping_total();
-            $orderTotal -= $order->get_shipping_tax();
+        if (!$excludeShipping) {
+            $orderTotal += (float)$order->get_shipping_total();
+            if (!$excludeTaxes) {
+                $orderTotal += (float)$order->get_shipping_tax();
+            }
         }
 
-        return apply_filters('wpaff_get_total_price_of_the_order', $orderTotal);
+        return apply_filters('wpaff_get_total_price_of_the_order', $orderTotal, $order);
     }
 
     public static function removeCoupon(string $code): bool
