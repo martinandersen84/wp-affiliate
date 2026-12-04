@@ -4,7 +4,7 @@
  * Plugin Name:          WP Affiliate
  * Plugin URI:           https://github.com/martinandersen84/wp-affiliate
  * Description:          Marketing de afiliados para WooCommerce: seguimiento por enlace y cupón, comisiones, pagos y programas.
- * Version:              0.4.1
+ * Version:              0.4.2
  * Requires at least:    5.9
  * Requires PHP:         7.3
  * Author:               IDEAA Lab
@@ -25,7 +25,7 @@ defined('WPAFF_PLUGIN_URL') or define('WPAFF_PLUGIN_URL', plugin_dir_url(__FILE_
 defined('WPAFF_PLUGIN_FILE') or define('WPAFF_PLUGIN_FILE', __FILE__);
 defined('WPAFF_PLUGIN_NAME') or define('WPAFF_PLUGIN_NAME', 'WP Affiliate');
 defined('WPAFF_PLUGIN_SLUG') or define('WPAFF_PLUGIN_SLUG', "wp-affiliate");
-defined('WPAFF_VERSION') or define('WPAFF_VERSION', "0.4.1");
+defined('WPAFF_VERSION') or define('WPAFF_VERSION', "0.4.2");
 defined('WPAFF_PREFIX') or define('WPAFF_PREFIX', "prefix_");
 defined('WPAFF_TEMPLATE_OVERRIDE_DIR_PATH') or define('WPAFF_TEMPLATE_OVERRIDE_DIR_PATH', "wp-affiliate/");
 

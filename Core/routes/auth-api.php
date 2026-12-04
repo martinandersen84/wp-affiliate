@@ -12,14 +12,12 @@ use WPAffiliate\Core\Controllers\Api\DashboardController;
 use WPAffiliate\Core\Controllers\Api\SettingsController;
 use WPAffiliate\Core\Controllers\Admin\WcController;
 use WPAffiliate\Core\Controllers\LocalDataController;
-use WPAffiliate\Core\Controllers\StoreFront\MenuController;
 use WPAffiliate\Core\Controllers\StoreFront\RegisterController;
 
 
 //this actions will be prefixed by Route::constants
 
 return [
-    'playground' => ['callable' => [DashboardController::class, 'playground']],
     'get_local_data' => ['callable' => [LocalDataController::class, 'getLocalData']],
 
     //Dashboard
@@ -98,6 +96,4 @@ return [
     'get_licence_details' => ['callable' => [SettingsController::class, 'getLicenceDetails']],
     'validate_license' => ['callable' => [SettingsController::class, 'validateLicense']],
 
-    //Menu Api's
-    'store_front_update_affiliate' => ['callable' => [MenuController::class, 'updateAffiliate']],
 ];
