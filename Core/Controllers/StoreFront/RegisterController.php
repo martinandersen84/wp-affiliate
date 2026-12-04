@@ -132,6 +132,13 @@ class RegisterController
      */
     public static function verifyNonce(Request $request)
     {
+        // Solo con sesion iniciada. Para visitantes el nonce es el mismo para
+        // todos y no protege nada, y LiteSpeed sirve la pagina de registro
+        // cacheada dias: un nonce caducado rechazaria registros legitimos.
+        if (!is_user_logged_in()) {
+            return;
+        }
+
         $nonce = $request->get('_wp_nonce');
 
         if (!is_string($nonce) || $nonce === '' || !WordpressHelper::verifyNonce('affiliate_registration_nonce', $nonce)) {
