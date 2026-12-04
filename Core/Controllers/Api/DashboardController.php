@@ -27,11 +27,6 @@ use WpOrg\Requests\Exception;
 
 class DashboardController
 {
-    public function playground(Request $request)
-    {
-        $wpaffOrder = Order::query()->find(1105);
-    }
-
     public function getBenchMarkDetails(Request $request)
     {
         try {

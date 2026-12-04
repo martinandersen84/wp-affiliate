@@ -4,7 +4,7 @@ Tags: woocommerce, affiliate, comisiones, cupones, marketing
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.3
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,6 +45,13 @@ mantenimiento desde 2025. Respecto al original:
 4. Revisa **WP Affiliate → Ajustes**, en particular la aprobación automática de comisiones.
 
 == Changelog ==
+
+= 0.4.2 =
+* Seguridad: quitada la ruta AJAX pública «update_affiliate» heredada de WPRelay, que
+  permitía a cualquiera, sin sesión, cambiar el email de cobro y los datos de un afiliado.
+* Seguridad: la API del antiguo panel (aprobar comisiones, registrar pagos, ajustes…)
+  exige ahora el permiso manage_woocommerce. Antes bastaba con tener sesión iniciada.
+* Quitadas las rutas «store_front_update_affiliate» y «playground», sin uso.
 
 = 0.4.1 =
 * La comisión por reglas se calcula sobre el precio de cada producto antes del cupón

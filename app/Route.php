@@ -4,6 +4,7 @@ namespace WPAffiliate\App;
 
 defined("ABSPATH") or exit;
 
+use WPAffiliate\App\Admin\Helper;
 use WPAffiliate\App\Helpers\Functions;
 use WPAffiliate\App\Helpers\PluginHelper;
 use WPAffiliate\App\Helpers\WordpressHelper;
@@ -66,10 +67,18 @@ class Route
         }
 
         if ($isAuthRoute) {
+            // Las rutas de autenticado son la API del antiguo panel de WPRelay:
+            // crean afiliados, aprueban comisiones, registran pagos y cambian
+            // ajustes. Solo para quien gestiona la tienda. Antes bastaba con
+            // estar conectado y un nonce cuya accion elegia quien llamaba.
+            if (!current_user_can(Helper::CAPABILITY)) {
+                Response::error(['message' => __('No tienes permisos para esta acción.', 'wp-affiliate')], 403);
+            }
+
             $nonce_key = $request->get('_wp_nonce_key');
             $nonce = $request->get('_wp_nonce');
 
-            if ($method != 'get_local_data' && $method != 'playground') {
+            if ($method != 'get_local_data') {
                 static::verifyNonce($nonce_key, $nonce); // to verify nonce
             }
         }
