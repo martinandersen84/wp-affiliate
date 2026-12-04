@@ -20,6 +20,7 @@ use WPAffiliate\Core\Resources\Affiliate\AffiliateSelectInfoCollection;
 use WPAffiliate\Core\Resources\Affiliate\AffiliateTransactionCollection;
 use WPAffiliate\Core\Resources\Affiliate\AffiliateProfileResource;
 use WPAffiliate\Core\Resources\Affiliate\AffiliateSalesCollection;
+use WPAffiliate\App\Services\AffiliateUser;
 use WPAffiliate\App\Services\Database;
 use Cartrabbit\Request\Request;
 use Cartrabbit\Request\Response;
@@ -725,29 +726,15 @@ class AffiliateController
         }
     }
 
+    /*
+     * Triggered from user_register action defined in wp-hooks.
+     * Guarda el email con el que se crea la cuenta y vincula al afiliado con ese
+     * email si aun no tenia usuario (antes se vinculaba por el email del
+     * formulario, aunque el afiliado ya tuviera otro usuario).
+     */
     public static function checkAffiliateExist($user_id)
     {
-        $request = Route::getRequestObject();
-        $email = $request->get('email');
-
-        if (empty($email)) return;
-
-        $member = Member::query()
-            ->where("email = %s", [$email])
-            ->where("type = %s", ['affiliate'])
-            ->first();
-
-        if (empty($member)) return;
-
-        $affiliate = Affiliate::query()->where("member_id = %d", [$member->id])->first();
-
-        if (empty($affiliate)) return;
-
-        Affiliate::query()->update([
-            'wp_customer_id' => $user_id
-        ], [
-            'id' => $affiliate->id
-        ]);
+        AffiliateUser::userRegistered($user_id);
     }
 
     public static function isValidCoupon(Request $request)
@@ -839,17 +826,20 @@ class AffiliateController
 
         if (empty($email)) return;
 
-        $member = Member::query()->where("email = %s AND type = %s", [$email, 'affiliate'])->first();
-
-        if (empty($member)) return;
-
-        $affiliate = Affiliate::query()->where("member_id = %d", [$member->id]);
+        // Solo el usuario del afiliado sincroniza sus datos. Antes bastaba con
+        // que el email anterior coincidiera: quien se ponia el email de un
+        // afiliado y luego otro le cambiaba el email al afiliado.
+        $affiliate = AffiliateUser::affiliateForUser($id, $email);
 
         if (empty($affiliate)) return;
 
-        $updated_email = $updated_data['user_email'];
-        $updated_first_name = $updated_data['first_name'];
-        $updated_last_name = $updated_data['last_name'];
+        $member = Member::query()->find((int)$affiliate->member_id);
+
+        if (empty($member)) return;
+
+        $updated_email = $updated_data['user_email'] ?? '';
+        $updated_first_name = $updated_data['first_name'] ?? '';
+        $updated_last_name = $updated_data['last_name'] ?? '';
 
 
         $member_data = [];
@@ -862,7 +852,7 @@ class AffiliateController
             $member_data['last_name'] = $updated_last_name;
         }
 
-        if ($member->email != $updated_email) {
+        if (!empty($updated_email) && $member->email != $updated_email) {
             $member_data['email'] = $updated_email;
         }
 

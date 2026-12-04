@@ -6,6 +6,7 @@ defined("ABSPATH") or exit;
 
 use WPAffiliate\App\Helpers\Functions;
 use WPAffiliate\App\Helpers\PluginHelper;
+use WPAffiliate\App\Services\AffiliateUser;
 use WPAffiliate\App\Services\Database;
 use Cartrabbit\Request\Request;
 use Cartrabbit\Request\Response;
@@ -74,6 +75,12 @@ class RegisterController
 
             $affiliateData['created_at'] = Functions::currentUTCTime();
             $affiliateData['updated_at'] = Functions::currentUTCTime();
+
+            // Con sesion y con el email de su cuenta: el afiliado queda unido a
+            // este usuario (su panel ya no depende del email).
+            if (is_user_logged_in() && AffiliateUser::sameEmail($email, wp_get_current_user()->user_email)) {
+                $affiliateData['wp_customer_id'] = get_current_user_id();
+            }
             //            TODO: Get the program id from affiliate settings
 
             Affiliate::query()->create($affiliateData);

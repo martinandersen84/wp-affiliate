@@ -4,6 +4,7 @@ namespace WPAffiliate\App;
 
 defined("ABSPATH") or exit;
 
+use WPAffiliate\App\Services\AffiliateUser;
 use WPAffiliate\App\Services\DataRepair;
 
 class Setup
@@ -69,7 +70,20 @@ class Setup
             // En la primera peticion tras actualizar (tambien en el front, para
             // que el panel no consulte columnas que aun no existen).
             static::runMigration();
+            static::upgrade($current_version);
             update_option('wpaff_current_version', WPAFF_VERSION);
+        }
+    }
+
+    /**
+     * Cambios de datos por version (idempotentes).
+     */
+    private static function upgrade($from)
+    {
+        if (version_compare($from, '0.5.0', '<')) {
+            // El panel del afiliado deja de identificarle por el email de la
+            // cuenta: los usuarios existentes toman su email actual como inicial.
+            AffiliateUser::rememberExistingUsers();
         }
     }
 

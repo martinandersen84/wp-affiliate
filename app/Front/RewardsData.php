@@ -3,7 +3,7 @@
 namespace WPAffiliate\App\Front;
 
 use WPAffiliate\App\Helpers\Functions;
-use WPAffiliate\Core\Models\Affiliate;
+use WPAffiliate\App\Services\AffiliateUser;
 use WPAffiliate\Core\Models\AffiliateCoupon;
 use WPAffiliate\Core\Models\CommissionEarning;
 use WPAffiliate\Core\Models\CommissionTier;
@@ -40,15 +40,15 @@ class RewardsData
             return $cache[$user->ID];
         }
 
-        $member = Member::query()
-            ->where('email = %s', [$user->user_email])
-            ->where('type = %s', ['affiliate'])
-            ->first();
+        // Por el usuario vinculado, no por el email: WooCommerce deja cambiar el
+        // email de la cuenta sin verificarlo (ver AffiliateUser).
+        $affiliate = AffiliateUser::affiliateForUser($user->ID);
+        $member = $affiliate ? Member::query()->find((int)$affiliate->member_id) : null;
 
-        $affiliate = $member ? Affiliate::query()->where('member_id = %d', [$member->id])->first() : null;
-
-        if ($affiliate) {
+        if ($affiliate && $member) {
             $affiliate->member = $member;
+        } else {
+            $affiliate = null;
         }
 
         $cache[$user->ID] = $affiliate ?: null;
