@@ -66,8 +66,8 @@ class AffiliateUser
         $wpdb->query($wpdb->prepare(
             "INSERT INTO {$wpdb->usermeta} (user_id, meta_key, meta_value)
              SELECT u.ID, %s, u.user_email FROM {$wpdb->users} u
-             WHERE u.user_email <> ''
-               AND NOT EXISTS (SELECT 1 FROM {$wpdb->usermeta} m WHERE m.user_id = u.ID AND m.meta_key = %s)",
+             LEFT JOIN {$wpdb->usermeta} m ON m.user_id = u.ID AND m.meta_key = %s
+             WHERE m.umeta_id IS NULL AND u.user_email <> ''",
             self::INITIAL_EMAIL_META,
             self::INITIAL_EMAIL_META
         ));
