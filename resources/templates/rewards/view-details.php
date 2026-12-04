@@ -42,7 +42,13 @@ $paypalEmail = $affiliate->payment_email ?: $member->email;
 
     <?php if ($amounts) : ?>
         <div class="rewards-panel__payout-options">
-            <?php if ($walletAmount > 0) : ?>
+            <?php if ($walletAmount > 0 && $requestedAt) : ?>
+                <div class="rewards-panel__option">
+                    <span class="rewards-panel__muted">
+                        <?php esc_html_e('Has solicitado el pago por PayPal. Cuando lo hagamos podrás pasar al wallet el saldo que te quede.', 'wp-affiliate'); ?>
+                    </span>
+                </div>
+            <?php elseif ($walletAmount > 0) : ?>
                 <div class="rewards-panel__option">
                     <form method="post" action="<?php echo esc_url(Rewards::url(['view' => 'details'])); ?>"
                           data-rewards-confirm="<?php echo esc_attr(sprintf(

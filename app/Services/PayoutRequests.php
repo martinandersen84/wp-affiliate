@@ -71,6 +71,23 @@ class PayoutRequests
      */
     public static function request($affiliate)
     {
+        // El mismo bloqueo que «Pasar a mi wallet»: una cosa u otra, no las dos
+        // a la vez sobre el mismo saldo.
+        if (!WalletTransfer::lock($affiliate->id)) {
+            return [false, __('Estamos procesando otra operación con tu saldo. Vuelve a intentarlo en unos segundos.', 'wp-affiliate')];
+        }
+
+        try {
+            $fresh = Affiliate::query()->find((int)$affiliate->id);
+
+            return self::send($fresh ?: $affiliate);
+        } finally {
+            WalletTransfer::unlock($affiliate->id);
+        }
+    }
+
+    private static function send($affiliate)
+    {
         $balances = self::payableBalances($affiliate->id);
 
         if (empty($balances)) {

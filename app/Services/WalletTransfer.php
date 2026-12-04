@@ -3,6 +3,7 @@
 namespace WPAffiliate\App\Services;
 
 use WPAffiliate\App\Helpers\Functions;
+use WPAffiliate\Core\Models\Affiliate;
 use WPAffiliate\Core\Models\Payout;
 use WPAffiliate\Core\Models\Transaction;
 
@@ -79,41 +80,71 @@ class WalletTransfer
             return [false, __('Ahora mismo no se puede pasar el saldo al wallet.', 'wp-affiliate'), 0];
         }
 
-        // Evita dos transferencias a la vez (doble clic, dos pestañas).
-        $lock = 'wpaff_wallet_lock_' . (int)$affiliate->id;
-
-        if (!add_option($lock, time(), '', 'no')) {
-            if (time() - (int)get_option($lock) < 60) {
-                return [false, __('Ya estamos procesando una transferencia. Espera unos segundos.', 'wp-affiliate'), 0];
-            }
-
-            update_option($lock, time(), false);
+        // Evita dos transferencias a la vez (doble clic, dos pestañas) y que se
+        // cruce con una solicitud de pago por PayPal.
+        if (!self::lock($affiliate->id)) {
+            return [false, __('Ya estamos procesando una transferencia. Espera unos segundos.', 'wp-affiliate'), 0];
         }
 
         try {
             return self::run($affiliate, $userId);
         } finally {
-            delete_option($lock);
+            self::unlock($affiliate->id);
         }
+    }
+
+    /**
+     * Bloqueo de MySQL por afiliado (atomico, sin espera). Lo comparten la
+     * transferencia al wallet y la solicitud de pago. Si la peticion muere, MySQL
+     * lo libera al cerrar la conexion.
+     */
+    public static function lock($affiliateId)
+    {
+        global $wpdb;
+
+        return (int)$wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 0)', 'wpaff_wallet_' . (int)$affiliateId)) === 1;
+    }
+
+    public static function unlock($affiliateId)
+    {
+        global $wpdb;
+
+        $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', 'wpaff_wallet_' . (int)$affiliateId));
     }
 
     private static function run($affiliate, $userId)
     {
-        $currency = self::currency();
-        $amount = round(self::availableAmount($affiliate->id), 2);
-
-        if ($amount <= 0) {
-            return [false, __('No tienes saldo disponible para pasar al wallet.', 'wp-affiliate'), 0];
-        }
-
         global $wpdb;
 
+        // Datos frescos, ya con el bloqueo puesto.
+        $fresh = Affiliate::query()->find((int)$affiliate->id);
+
+        if (!$fresh || $fresh->status !== 'approved') {
+            return [false, __('Ahora mismo no se puede pasar el saldo al wallet.', 'wp-affiliate'), 0];
+        }
+
+        // Con un pago por PayPal pedido, la tienda puede estar pagando ese mismo
+        // saldo: pasarlo tambien al wallet lo cobraria dos veces.
+        if (PayoutRequests::openRequestAt($fresh)) {
+            return [false, __('Tienes un pago por PayPal solicitado. Cuando lo hagamos podrás pasar al wallet el saldo que te quede.', 'wp-affiliate'), 0];
+        }
+
+        $currency = self::currency();
         $now = Functions::currentUTCTime();
         $payoutId = 0;
         $txId = 0;
 
         // Transaccion real (Database::beginTransaction no hace nada).
         $wpdb->query('START TRANSACTION');
+
+        // Saldo calculado dentro del bloqueo y de la transaccion.
+        $amount = round(self::availableAmount($affiliate->id), 2);
+
+        if ($amount <= 0) {
+            $wpdb->query('ROLLBACK');
+
+            return [false, __('No tienes saldo disponible para pasar al wallet.', 'wp-affiliate'), 0];
+        }
 
         try {
             Payout::query()->create([
