@@ -26,12 +26,14 @@ class Rewards
     const KEY = 'rewards';
 
     /**
-     * Direcciones antiguas de la pestaña (WP Affiliate 0.1 y WPRelay); se
+     * Direcciones antiguas de la pestaña (WP Affiliate 0.1, WPRelay y la
+     * dirección por defecto, que hasta 0.5.0 era la unica que funcionaba); se
      * redirigen a la nueva. Clave interna => slug.
      */
     const LEGACY = [
-        'rewards-legacy'       => 'wp-affiliate',
-        'rewards-legacy-relay' => 'relay-affiliate-marketing',
+        'rewards-legacy'         => 'wp-affiliate',
+        'rewards-legacy-relay'   => 'relay-affiliate-marketing',
+        'rewards-legacy-default' => 'recompensas',
     ];
 
     const PER_PAGE = 10;
