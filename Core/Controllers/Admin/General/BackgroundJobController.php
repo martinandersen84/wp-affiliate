@@ -50,42 +50,62 @@ class BackgroundJobController
 
     public static function autoApproveCommission($commissionEarningIds)
     {
-        $ids = implode("','", $commissionEarningIds);
+        global $wpdb;
 
-        //        ->where("$affiliateTable.id IN ('" . $affiliate_ids . "')")
-        $commissionEarnings = CommissionEarning::query()->where("id IN ('" . $ids . "')")->get();
+        $ids = array_values(array_filter(array_map('intval', (array)$commissionEarningIds)));
+
+        if (empty($ids)) {
+            return false;
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+        $commissionEarnings = CommissionEarning::query()->where("id IN ({$placeholders})", $ids)->get();
+
+        $commissionTable = CommissionEarning::getTableName();
+        $successfulOrderStatus = (array)Settings::get('affiliate_settings.successful_order_status');
 
         foreach ($commissionEarnings as $commissionEarning) {
 
             if (empty($commissionEarning)) {
-                return false;
+                continue;
             }
 
-            $status = $commissionEarning->status;
-
-            if ($status == CommissionEarning::APPROVED) {
-                return false;
+            // Solo las pendientes y no borradas: no se pisa un rechazo (de la
+            // tienda o por pedido cancelado/reembolsado) ni una aprobacion.
+            if ($commissionEarning->status !== CommissionEarning::PENDING || !empty($commissionEarning->deleted_at)) {
+                continue;
             }
 
             $wpaffOrder = Order::query()->find($commissionEarning->order_id);
 
             if (empty($wpaffOrder)) {
-                return false;
+                continue;
             }
 
             $wooOrder = wc_get_order($wpaffOrder->woo_order_id);
 
             if (empty($wooOrder)) {
-                return false;
+                continue;
             }
-
-            $successfulOrderStatus = Settings::get('affiliate_settings.successful_order_status');
 
             if (!in_array($wpaffOrder->order_status, $successfulOrderStatus) || !in_array($wooOrder->get_status(), $successfulOrderStatus)) {
-                return false;
+                continue;
             }
 
-            CommissionEarning::query()->update(['status' => 'approved'], ['id' => $commissionEarning->id]);
+            // Cambio condicionado: si entretanto la han rechazado o aprobado, no
+            // se abona dos veces.
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- nombre de tabla interno
+            $approved = $wpdb->query($wpdb->prepare(
+                "UPDATE `{$commissionTable}` SET status = %s WHERE id = %d AND status = %s AND deleted_at IS NULL",
+                CommissionEarning::APPROVED,
+                (int)$commissionEarning->id,
+                CommissionEarning::PENDING
+            ));
+
+            if (!$approved) {
+                continue;
+            }
+
             \WPAffiliate\App\Services\CommissionNotes::clearAuto($commissionEarning->id);
 
             Transaction::query()->create([
