@@ -130,7 +130,9 @@ class ReferralCodes
 
         $owner = Affiliate::query()->where('referral_code = %s', [$code])->first();
 
-        if ($owner && (int)$owner->id !== (int)$affiliateId) {
+        // Tampoco uno que otro afiliado ya retiro: sus enlaces antiguos siguen
+        // circulando y atribuirian las ventas a quien lo reutilizara.
+        if (($owner && (int)$owner->id !== (int)$affiliateId) || self::retiredByOther($code, $affiliateId)) {
             return __('Ese código ya lo usa otra persona. Prueba con otro.', 'wp-affiliate');
         }
 
@@ -142,6 +144,35 @@ class ReferralCodes
         }
 
         return true;
+    }
+
+    /**
+     * El codigo esta en previous_codes de otro afiliado.
+     */
+    private static function retiredByOther($code, $affiliateId)
+    {
+        global $wpdb;
+
+        $table = Affiliate::getTableName();
+
+        // Filtro grueso en SQL y comprobacion exacta al decodificar el JSON.
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- nombre de tabla interno
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT id, meta_data FROM `{$table}` WHERE id <> %d AND meta_data LIKE %s",
+            (int)$affiliateId,
+            '%' . $wpdb->esc_like('"' . $code . '"') . '%'
+        ));
+
+        foreach ((array)$rows as $row) {
+            $meta = Functions::jsonDecode($row->meta_data);
+            $previous = is_array($meta) && isset($meta['previous_codes']) ? (array)$meta['previous_codes'] : [];
+
+            if (in_array($code, array_map([__CLASS__, 'normalize'], $previous), true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function primaryCoupon($affiliateId)

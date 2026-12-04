@@ -6,6 +6,7 @@ defined("ABSPATH") or exit;
 
 use WPAffiliate\App\Helpers\Functions;
 use WPAffiliate\App\Helpers\PluginHelper;
+use WPAffiliate\App\Helpers\WordpressHelper;
 use WPAffiliate\App\Services\AffiliateUser;
 use WPAffiliate\App\Services\Database;
 use Cartrabbit\Request\Request;
@@ -20,6 +21,14 @@ class RegisterController
 {
     public static function newAffiliateRequest(Request $request)
     {
+        // Con el registro cerrado en Ajustes solo se ocultaba el formulario:
+        // la ruta AJAX seguia creando afiliados.
+        if (!Settings::get('affiliate_settings.general.allow_affiliate_registration')) {
+            Response::error(['message' => __('El registro de afiliados está cerrado.', 'wp-affiliate')], 403);
+        }
+
+        static::verifyNonce($request);
+
         if (apply_filters('wpaff_enable_spam_verification_services', true)) {
             PluginHelper::verifyGoogleRecaptcha($request);
         }
@@ -114,6 +123,19 @@ class RegisterController
             Database::rollBack();
             PluginHelper::logError('Error Occurred While Processing', [__CLASS__, __FUNCTION__], $exception);
             return Response::error(PluginHelper::serverErrorMessage());
+        }
+    }
+
+    /**
+     * Nonce del formulario de registro (la accion es fija, no la que llega en
+     * la peticion). Tambien lo usa el registro por programa de Pro.
+     */
+    public static function verifyNonce(Request $request)
+    {
+        $nonce = $request->get('_wp_nonce');
+
+        if (!is_string($nonce) || $nonce === '' || !WordpressHelper::verifyNonce('affiliate_registration_nonce', $nonce)) {
+            Response::error(['message' => __('La página ha caducado. Recárgala e inténtalo de nuevo.', 'wp-affiliate')], 403);
         }
     }
 }

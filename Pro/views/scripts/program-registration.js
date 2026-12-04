@@ -81,7 +81,7 @@ jQuery(document).ready(function ($) {
                     alert("Validation Failed");
                   } else {
                     alert(
-                      "Server Error Occurred, Unable to Capture Your Request",
+                      (jqXhr.responseJSON && jqXhr.responseJSON.data && jqXhr.responseJSON.data.message) || "Server Error Occurred, Unable to Capture Your Request",
                     );
                   }
                 },
@@ -126,7 +126,7 @@ jQuery(document).ready(function ($) {
             showValidationErrorForPBAF(jqXhr);
             alert("Validation Failed");
           } else {
-            alert("Server Error Occurred, Unable to Capture Your Request");
+            alert((jqXhr.responseJSON && jqXhr.responseJSON.data && jqXhr.responseJSON.data.message) || "Server Error Occurred, Unable to Capture Your Request");
           }
         },
         complete: function () {

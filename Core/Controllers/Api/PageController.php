@@ -15,11 +15,11 @@ class PageController
 
     public static function addAffiliateRole()
     {
+        // Solo lectura, como un cliente: con edit_posts y upload_files un
+        // afiliado entraba en wp-admin, creaba entradas y subia archivos. El
+        // rol ya creado se corrige en la actualizacion a 0.5.0 (Setup).
         $capabilities = array(
-            'read' => true,  // Allow reading
-            'edit_posts' => true,  // Allow editing posts
-            'upload_files' => true,  // Allow uploading files
-            // Add more capabilities as needed
+            'read' => true,
         );
 
         // Add role

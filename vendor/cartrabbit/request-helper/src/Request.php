@@ -98,13 +98,13 @@ class Request
             $type = 'array';
         }
 
-        $value = call_user_func(static::$sanitizeCallbacks[$type], $value);
-
+        // filterXss decodifica entidades (&#60; pasa a <): va antes del
+        // saneado, para que lo ultimo sea siempre sanitize_*.
         if (is_string($value)) {
-            return $this->filterXss($value);
+            $value = $this->filterXss($value);
         }
 
-        return $value;
+        return call_user_func(static::$sanitizeCallbacks[$type], $value);
     }
 
     public function getOriginal($key, $default = null, $type = 'text')

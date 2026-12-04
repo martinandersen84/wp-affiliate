@@ -11,6 +11,7 @@ use WPAffiliate\App\Helpers\PluginHelper;
 use WPAffiliate\App\Services\AffiliateUser;
 use WPAffiliate\App\Services\Database;
 use WPAffiliate\App\Services\Settings;
+use WPAffiliate\Core\Controllers\StoreFront\RegisterController as CoreRegisterController;
 use WPAffiliate\Core\Models\Affiliate;
 use WPAffiliate\Core\Models\Member;
 use WPAffiliate\Core\Models\Program;
@@ -21,6 +22,18 @@ class RegisterController
 {
     public static function newRegistrationForSpecificProgram(Request $request)
     {
+        CoreRegisterController::verifyNonce($request);
+
+        // Solo programas abiertos a registro: activos y con formulario de
+        // registro propio. Antes valia cualquier program_id que mandara el
+        // visitante, y en uno con aprobacion automatica quedaba aprobado.
+        $program = static::openProgram($request->get('program_id'));
+
+        if (empty($program)) {
+            Response::error([
+                'message' => __('Unable to Proceed Now. Linked Program Not Found', 'wp-affiliate')
+            ], 404);
+        }
 
         if (apply_filters('wpaff_enable_spam_verification_services', true)) {
             PluginHelper::verifyGoogleRecaptcha($request);
@@ -31,16 +44,6 @@ class RegisterController
         Database::beginTransaction();
 
         try {
-
-            $program_id = $request->get('program_id');
-
-            $program = Program::query()->find($program_id);
-
-            if (empty($program)) {
-                Response::error([
-                    'message' => __('Unable to Proceed Now. Linked Program Not Found', 'wp-affiliate')
-                ], 404);
-            }
             //create member
             $memberData = [];
 
@@ -135,5 +138,33 @@ class RegisterController
             PluginHelper::logError('Error Occurred While Processing', [__CLASS__, __FUNCTION__], $exception);
             return Response::error(PluginHelper::serverErrorMessage());
         }
+    }
+
+    /**
+     * Programa abierto a registro (el que muestra el shortcode
+     * [wpaff_registration_with_custom_fields]), o null.
+     */
+    private static function openProgram($programId)
+    {
+        $programId = is_scalar($programId) ? (int)$programId : 0;
+
+        if ($programId <= 0) {
+            return null;
+        }
+
+        $program = Program::query()->find($programId);
+
+        if (
+            empty($program)
+            || $program->status !== 'active'
+            || !empty($program->deleted_at)
+            || !empty($program->is_archived)
+            || empty($program->custom_field_shortcode)
+            || empty(ProgramPro::getCustomFieldsData($program->custom_affiliate_fields))
+        ) {
+            return null;
+        }
+
+        return $program;
     }
 }

@@ -84,6 +84,14 @@ class Setup
             // El panel del afiliado deja de identificarle por el email de la
             // cuenta: los usuarios existentes toman su email actual como inicial.
             AffiliateUser::rememberExistingUsers();
+
+            // El rol «affiliate» se creaba con edit_posts y upload_files.
+            $role = get_role('affiliate');
+
+            if ($role) {
+                $role->remove_cap('edit_posts');
+                $role->remove_cap('upload_files');
+            }
         }
     }
 
