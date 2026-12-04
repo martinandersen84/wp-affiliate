@@ -4,7 +4,7 @@ Tags: woocommerce, affiliate, comisiones, cupones, marketing
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.3
-Stable tag: 0.4.2
+Stable tag: 0.5.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,6 +45,30 @@ mantenimiento desde 2025. Respecto al original:
 4. Revisa **WP Affiliate → Ajustes**, en particular la aprobación automática de comisiones.
 
 == Changelog ==
+
+= 0.5.0 =
+* Seguridad: el panel Recompensas identifica al afiliado por su usuario de WordPress
+  (wp_customer_id), no por el email de la cuenta, que WooCommerce deja cambiar sin
+  verificar. Sin usuario vinculado, el email solo vale si es con el que se creó la
+  cuenta; al coincidir queda vinculado. Al actualizar, los usuarios existentes toman su
+  email actual como inicial.
+* Seguridad: cambiarse el email al de un afiliado ya no le cambia el email al afiliado.
+* «Pasar a mi wallet»: bloqueo atómico de MySQL y saldo recalculado dentro del bloqueo y
+  de la transacción. No se puede con un pago por PayPal solicitado (y el botón no se
+  muestra), para no cobrar dos veces el mismo saldo.
+* Sin comisión por las compras del propio afiliado: mismo usuario o mismo email (de
+  facturación o de la cuenta), sin distinguir mayúsculas ni espacios, con enlace o cupón.
+* La aprobación automática solo aprueba comisiones pendientes: ya no pisa las rechazadas.
+* Seguridad: consultas SQL con placeholders en la API heredada y fuera las rutas del
+  antiguo panel Vue (auth-api), que ya no usaba nada.
+* Los ajustes del panel del cliente (nombre, dirección, código personalizado y cobro en
+  el wallet) se respetan; antes se ignoraban. /recompensas/ redirige a la dirección
+  configurada.
+* Registro de afiliados: respeta «Registro abierto», comprueba el nonce y, en Pro, solo
+  admite programas abiertos a registro.
+* El rol «affiliate» queda solo con lectura (tenía edit_posts y upload_files).
+* Un código retirado por un afiliado no lo puede reutilizar otro.
+* Saneado de las peticiones: el filtro XSS va antes de sanitize_text_field.
 
 = 0.4.2 =
 * Seguridad: quitada la ruta AJAX pública «update_affiliate» heredada de WPRelay, que
