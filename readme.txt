@@ -4,7 +4,7 @@ Tags: woocommerce, affiliate, comisiones, cupones, marketing
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.3
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,6 +45,12 @@ mantenimiento desde 2025. Respecto al original:
 4. Revisa **WP Affiliate → Ajustes**, en particular la aprobación automática de comisiones.
 
 == Changelog ==
+
+= 0.5.1 =
+* Actualizaciones: el comprobador de actualizaciones arranca en todas las peticiones, no
+  solo en el escritorio. WordPress ve las versiones nuevas desde su cron y las instala
+  con las actualizaciones automáticas, sin que nadie tenga que entrar en el escritorio.
+* Autor: Martin Andersen (https://martinandersen.es).
 
 = 0.5.0 =
 * Seguridad: el panel Recompensas identifica al afiliado por su usuario de WordPress

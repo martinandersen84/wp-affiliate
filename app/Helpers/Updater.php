@@ -29,12 +29,16 @@ class Updater
      */
     private static $checker = null;
 
+    /**
+     * Arranca el comprobador en todas las peticiones, no solo en el escritorio.
+     *
+     * WordPress instala las actualizaciones automaticas desde su cron, que no
+     * es una peticion del escritorio. Si el comprobador solo existiera con
+     * is_admin(), en el cron no avisaria de la version nueva y WordPress no la
+     * instalaria hasta que alguien entrase en el escritorio (hasta 0.5.0).
+     */
     public static function init()
     {
-        if (!is_admin()) {
-            return;
-        }
-
         if (!class_exists(PucFactory::class)) {
             return;
         }
