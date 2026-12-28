@@ -1,0 +1,199 @@
+<?php
+
+namespace WPAffiliate\App\Admin;
+
+defined('ABSPATH') or exit;
+
+use WPAffiliate\App\Helpers\Functions;
+use WPAffiliate\App\Helpers\PluginHelper;
+use WPAffiliate\App\Helpers\WordpressHelper;
+use WPAffiliate\App\Services\AffiliateUser;
+use WPAffiliate\App\Services\Database;
+use WPAffiliate\App\Services\ReferralCodes;
+use WPAffiliate\Core\Models\Affiliate;
+use WPAffiliate\Core\Models\CommissionTier;
+use WPAffiliate\Core\Models\Member;
+use WPAffiliate\Core\Models\Program;
+
+/**
+ * Alta manual de afiliados desde el panel de administracion.
+ *
+ * A diferencia del registro publico, el afiliado nace aprobado: con su
+ * programa, su codigo y su cupon.
+ */
+class Affiliates
+{
+    /**
+     * @return array{0: bool, 1: int, 2: string} [ok, id del afiliado, mensaje]
+     */
+    public static function create(array $data)
+    {
+        $firstName = trim((string)$data['first_name']);
+        $lastName  = trim((string)$data['last_name']);
+        $email     = sanitize_email((string)$data['email']);
+        $phone     = trim((string)$data['phone_number']);
+        $country   = strtoupper(trim((string)$data['country']));
+        $code      = ReferralCodes::normalize($data['referral_code']);
+
+        if ($firstName === '') {
+            return [false, 0, __('Escribe el nombre del afiliado.', 'wp-affiliate')];
+        }
+
+        if (!is_email($email)) {
+            return [false, 0, __('Escribe un email válido.', 'wp-affiliate')];
+        }
+
+        $member = Member::query()->where('email = %s', [$email])->where('type = %s', ['affiliate'])->first();
+
+        if ($member) {
+            return [false, 0, __('Ya hay un afiliado con ese email.', 'wp-affiliate')];
+        }
+
+        $user = get_user_by('email', $email);
+
+        // El usuario puede ser afiliado con otro email.
+        $existing = $user ? Affiliate::query()->where('wp_customer_id = %d', [(int)$user->ID])->first() : null;
+
+        if ($existing) {
+            return [false, 0, sprintf(__('El usuario con ese email ya es el afiliado #%d.', 'wp-affiliate'), $existing->id)];
+        }
+
+        $program = Program::query()->find((int)$data['program_id']);
+
+        if (!$program) {
+            return [false, 0, __('Elige un programa.', 'wp-affiliate')];
+        }
+
+        if ($code === '') {
+            $code = strtolower(WordpressHelper::generateRandomString(12));
+        }
+
+        $valid = ReferralCodes::validate($code, 0);
+
+        if ($valid !== true) {
+            return [false, 0, $valid];
+        }
+
+        Database::beginTransaction();
+
+        try {
+            $now = Functions::currentUTCTime();
+
+            Member::query()->create([
+                'first_name' => $firstName,
+                'last_name'  => $lastName,
+                'email'      => $email,
+                'type'       => 'affiliate',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            $memberId = (int)Member::query()->lastInsertedId();
+
+            if (!$memberId) {
+                throw new \Exception('No se ha podido guardar el miembro');
+            }
+
+            Affiliate::query()->create([
+                'member_id'        => $memberId,
+                'program_id'       => (int)$program->id,
+                'status'           => 'approved',
+                'referral_code'    => $code,
+                'phone_number'     => $phone,
+                'shipping_address' => $country ? wp_json_encode(['country' => $country]) : null,
+                'created_at'       => $now,
+                'updated_at'       => $now,
+            ]);
+
+            $affiliate = Affiliate::query()->findOrFail((int)Affiliate::query()->lastInsertedId());
+
+            Affiliate::createCoupon($affiliate, $program);
+
+            // Sin cupon el codigo no descuenta ni atribuye ventas.
+            if (!ReferralCodes::primaryCoupon($affiliate->id)) {
+                throw new \Exception('No se ha podido crear el cupon');
+            }
+
+            Database::commit();
+        } catch (\Throwable $exception) {
+            Database::rollBack();
+            PluginHelper::logError('Error en el alta manual de afiliado', [__CLASS__, __FUNCTION__], $exception);
+
+            return [false, 0, __('No se ha podido crear el afiliado. No se ha guardado nada; el detalle está en el registro de errores.', 'wp-affiliate')];
+        }
+
+        $message = [sprintf(__('Afiliado creado con el código %s.', 'wp-affiliate'), $code)];
+
+        // Fuera de la transaccion: el afiliado ya vale aunque falle la cuenta.
+        $message[] = $user
+            ? self::linkUser($user)
+            : (!empty($data['create_user']) ? self::createUser($email, $firstName, $lastName, $affiliate->id) : '');
+
+        if (!empty($data['send_email'])) {
+            self::sendApprovedEmail($affiliate, $firstName, $lastName, $email);
+        }
+
+        return [true, (int)$affiliate->id, implode(' ', array_filter($message))];
+    }
+
+    /**
+     * Misma regla que el panel (ver AffiliateUser): el email solo identifica a
+     * la cuenta si es con el que se creo.
+     */
+    private static function linkUser($user)
+    {
+        return AffiliateUser::affiliateForUser($user->ID)
+            ? __('Ya tenía cuenta en la tienda y ha quedado vinculada.', 'wp-affiliate')
+            : __('Atención: hay una cuenta con ese email, pero se creó con otro y no se ha vinculado. Comprueba que es la misma persona.', 'wp-affiliate');
+    }
+
+    /**
+     * Crea la cuenta de cliente. Al registrarse el usuario, AffiliateUser lo
+     * vincula con el afiliado que tiene su email.
+     */
+    private static function createUser($email, $firstName, $lastName, $affiliateId)
+    {
+        // Con contraseña generada, el email de WooCommerce lleva el enlace para
+        // elegir una. Sin este ajuste, una contraseña vacia es un error.
+        $generate = function () {
+            return 'yes';
+        };
+
+        add_filter('pre_option_woocommerce_registration_generate_password', $generate);
+
+        $userId = wc_create_new_customer(
+            $email,
+            wc_create_new_customer_username($email, ['first_name' => $firstName, 'last_name' => $lastName]),
+            '',
+            ['first_name' => $firstName, 'last_name' => $lastName]
+        );
+
+        remove_filter('pre_option_woocommerce_registration_generate_password', $generate);
+
+        if (is_wp_error($userId)) {
+            return sprintf(__('No se ha podido crear su cuenta en la tienda: %s', 'wp-affiliate'), wp_strip_all_tags($userId->get_error_message()));
+        }
+
+        $affiliate = Affiliate::query()->find($affiliateId);
+
+        return $affiliate && (int)$affiliate->wp_customer_id === (int)$userId
+            ? __('También se ha creado su cuenta en la tienda.', 'wp-affiliate')
+            : __('Se ha creado su cuenta en la tienda, pero no ha quedado vinculada.', 'wp-affiliate');
+    }
+
+    private static function sendApprovedEmail($affiliate, $firstName, $lastName, $email)
+    {
+        $tier = CommissionTier::query()->where('program_id = %d', [(int)$affiliate->program_id])->first();
+        $commission = $tier ? CommissionTier::getCommissionTierInfo($tier) : [];
+
+        do_action('wpaff_send_affiliate_approved_email', [
+            'first_name'       => $firstName,
+            'last_name'        => $lastName,
+            'email'            => $email,
+            'referral_code'    => $affiliate->referral_code,
+            'referral_link'    => Affiliate::getReferralCodeURL($affiliate),
+            'commission_type'  => $commission['type_formatted'] ?? '',
+            'commission_value' => $commission['commission_value'] ?? '',
+        ]);
+    }
+}

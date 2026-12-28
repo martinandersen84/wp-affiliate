@@ -192,7 +192,19 @@ class Menu
             return;
         }
 
-        self::open(__('Afiliados', 'wp-affiliate'), Helper::currencySwitcher('affiliates'));
+        if (Helper::getParam('action') === 'create') {
+            self::renderAffiliateCreate();
+
+            return;
+        }
+
+        $actions = sprintf(
+            '<a href="%s" class="page-title-action">%s</a>',
+            esc_url(Helper::url('affiliates', ['action' => 'create'])),
+            esc_html__('Añadir afiliado', 'wp-affiliate')
+        );
+
+        self::open(__('Afiliados', 'wp-affiliate'), $actions . Helper::currencySwitcher('affiliates'));
 
         $filters = [
             'status' => Helper::getParam('status'),
@@ -214,6 +226,39 @@ class Menu
         ]);
 
         self::close();
+    }
+
+    private static function renderAffiliateCreate()
+    {
+        self::open(__('Añadir afiliado', 'wp-affiliate'));
+
+        // Tras un error se vuelve al formulario con lo que se habia escrito.
+        $key = self::affiliateFormKey();
+        $values = get_transient($key);
+        delete_transient($key);
+
+        self::view('affiliate-create', [
+            'values'    => is_array($values) ? $values : [
+                'first_name'    => '',
+                'last_name'     => '',
+                'email'         => '',
+                'phone_number'  => '',
+                'country'       => '',
+                'referral_code' => '',
+                'program_id'    => (int)Settings::get('affiliate_settings.general.default_program_id'),
+                'create_user'   => true,
+                'send_email'    => true,
+            ],
+            'programs'  => Program::query()->select('*')->orderBy('title', 'ASC')->get(),
+            'countries' => WC()->countries->get_countries(),
+        ]);
+
+        self::close();
+    }
+
+    private static function affiliateFormKey()
+    {
+        return 'wpaff_affiliate_form_' . get_current_user_id();
     }
 
     public static function renderCommissions()
@@ -413,6 +458,7 @@ class Menu
         $action = sanitize_text_field(wp_unslash($_POST['wpaff_action']));
 
         $handlers = [
+            'create_affiliate'     => 'handleCreateAffiliate',
             'record_manual_payout' => 'handleRecordPayout',
             'create_commission'    => 'handleCreateCommission',
             'update_commission'    => 'handleUpdateCommission',
@@ -467,6 +513,33 @@ class Menu
         }
 
         self::redirect($page, $args);
+    }
+
+    private static function handleCreateAffiliate()
+    {
+        Helper::checkNonce('wpaff_affiliate_create');
+
+        $data = [
+            'first_name'    => self::post('first_name'),
+            'last_name'     => self::post('last_name'),
+            'email'         => self::post('email'),
+            'phone_number'  => self::post('phone_number'),
+            'country'       => self::post('country'),
+            'referral_code' => self::post('referral_code'),
+            'program_id'    => (int)self::post('program_id', 0),
+            'create_user'   => !empty($_POST['create_user']),
+            'send_email'    => !empty($_POST['send_email']),
+        ];
+
+        [$ok, $id, $msg] = Affiliates::create($data);
+
+        Helper::notice($msg, $ok ? 'success' : 'error');
+
+        if (!$ok) {
+            set_transient(self::affiliateFormKey(), $data, 5 * MINUTE_IN_SECONDS);
+        }
+
+        self::redirect('affiliates', $ok ? ['id' => $id] : ['action' => 'create']);
     }
 
     private static function handleRecordPayout()

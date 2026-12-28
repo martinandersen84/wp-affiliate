@@ -58,7 +58,7 @@ class GlobalRegistrationFormShortCode
 
             if (!empty($affiliate) && apply_filters('wpaff_hide_registration_form_for_registered_accounts', true)) {
                 /* translators: placeholder description */
-                $notice_html = '<div class="woocommerce-message woocommerce-error">' . vsprintf(esc_html__('Email Already Registered as affiliate %s', 'wp-affiliate'), [$email]) . '</div>';
+                $notice_html = '<div class="woocommerce-message woocommerce-error">' . vsprintf(esc_html__('Ya eres afiliado con el email %s.', 'wp-affiliate'), [$email]) . '</div>';
                 return $notice_html;
             }
         }
@@ -73,6 +73,15 @@ class GlobalRegistrationFormShortCode
         wp_enqueue_script($registrationScriptHandle, "{$resourcePath}/scripts/registration.js", array('jquery'), WPAFF_VERSION, true);
         wp_enqueue_style($registrationHandle, "{$resourcePath}/css/registration.css", [], WPAFF_VERSION);
         wp_localize_script($registrationScriptHandle, 'wpaff_relay_store', $storeConfig);
+        wp_localize_script($registrationScriptHandle, 'wpaffRegistration', [
+            'maxLinks'     => Affiliate::MAX_SOCIAL_LINKS,
+            'invalidLink'  => __('Pega la dirección completa del perfil, por ejemplo instagram.com/tu_usuario.', 'wp-affiliate'),
+            'tooManyLinks' => sprintf(__('Puedes añadir hasta %d enlaces.', 'wp-affiliate'), Affiliate::MAX_SOCIAL_LINKS),
+            'remove'       => __('Quitar', 'wp-affiliate'),
+            'checkFields'  => __('Revisa los campos marcados.', 'wp-affiliate'),
+            'captcha'      => __('No hemos podido comprobar que no eres un robot. Recarga la página e inténtalo de nuevo.', 'wp-affiliate'),
+            'serverError'  => __('No hemos podido guardar tu registro. Inténtalo de nuevo en unos minutos.', 'wp-affiliate'),
+        ]);
         $site_key = Settings::get('affiliate_settings.recaptcha.site_key');
 
         if (!empty($site_key)) {
@@ -104,9 +113,11 @@ class GlobalRegistrationFormShortCode
             return $notice_html;
         }
 
-	    $affiliate_success_message = apply_filters( 'wpaff_affiliate_registration_form_success_message',"<p class='wpaff-text-color'>".__( "Thank you for your interest in partnering with us as an affiliate. We're thrilled to receive your request and appreciate the opportunity to explore this collaboration together", 'wp-affiliate' )."</p>
-		    <p class='wpaff-text-color'>".__( "Your affiliate application has been successfully captured by our team. We are currently reviewing your details to ensure the best fit for our affiliate program. Rest assured, we'll get back to you promptly with further instructions and next steps", 'wp-affiliate' )."</p>"
-	    );
+        $affiliate_success_message = apply_filters(
+            'wpaff_affiliate_registration_form_success_message',
+            '<p><strong>' . __('¡Gracias por registrarte!', 'wp-affiliate') . '</strong></p>'
+            . '<p>' . __('Hemos recibido tus datos. Te escribiremos por email con los siguientes pasos.', 'wp-affiliate') . '</p>'
+        );
 
         $all_data = [
 			'email' => $email,
@@ -122,9 +133,7 @@ class GlobalRegistrationFormShortCode
 
         $path = WPAFF_PLUGIN_PATH . 'resources/pages/';
 
-		wc_get_template('registration.php',$all_data,WPAFF_TEMPLATE_OVERRIDE_DIR_PATH,$path);
-//        ob_start(); // Start output buffering
-//        include $path . '/registration.php'; // Include the PHP file
-//        return ob_get_clean();
+        // Un shortcode devuelve su HTML; si lo imprime, sale fuera de su sitio.
+        return wc_get_template_html('registration.php', $all_data, WPAFF_TEMPLATE_OVERRIDE_DIR_PATH, $path);
     }
 }

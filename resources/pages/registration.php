@@ -1,204 +1,100 @@
 <?php
+
+/**
+ * Formulario publico de registro de afiliados.
+ *
+ * @var string $email
+ * @var string $firstName
+ * @var string $lastName
+ * @var string $default_country_code
+ * @var array  $countries
+ * @var array  $nonce
+ * @var string $actionName
+ * @var array  $colors
+ * @var string $affiliate_success_message
+ */
+
 defined("ABSPATH") or exit;
+
+// El boton lleva los colores de Ajustes > Datos de la tienda: los del tema
+// podian dejarlo en blanco sobre gris claro.
+$buttonBg = sanitize_hex_color($colors['primary_color'] ?? '') ?: '#000000';
+$buttonText = sanitize_hex_color($colors['secondary_color'] ?? '') ?: '#ffffff';
 ?>
 
-<div id="wpaff-registration-block">
-    <form action="" method="POST" id="wpaff-registration-form">
+<div id="wpaff-registration-block" style="--wpaff-btn-bg: <?php echo esc_attr($buttonBg); ?>; --wpaff-btn-text: <?php echo esc_attr($buttonText); ?>;">
+    <form action="" method="POST" id="wpaff-registration-form" novalidate>
         <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
-        <div class="wpaff-settings-tabcontent">
-            <div class="wpaff-personal-info-section  wpaff-each-section">
-                <input type="hidden" name="_wp_nonce_key" value="<?php echo esc_attr($nonce['_wp_nonce_key']) ?>">
-                <input type="hidden" name="_wp_nonce" value="<?php echo esc_attr($nonce['_wp_nonce']) ?>">
-                <input type="hidden" name="action" value="<?php echo esc_attr($actionName) ?>"
-                    id="wp_relay_action_name">
+        <input type="hidden" name="_wp_nonce_key" value="<?php echo esc_attr($nonce['_wp_nonce_key']); ?>">
+        <input type="hidden" name="_wp_nonce" value="<?php echo esc_attr($nonce['_wp_nonce']); ?>">
+        <input type="hidden" name="action" value="<?php echo esc_attr($actionName); ?>" id="wp_relay_action_name">
 
-                <div class="wpaff-two-columns">
-                    <div class="wpaff-field-section">
-                        <label class="wpaff-text-color" class="wpaff-text-color"
-                            for="aff_first_name"><?php echo esc_attr__('First Name', 'wp-affiliate') ?><span
-                                class="wpaff-mandatory-field">*</span></label>
-                        <input class="wpaff-input input-text affiliate-field" name="first_name"
-                            id="aff_first_name"
-                            type="text" placeholder="John" value="<?php echo esc_attr($firstName) ?>">
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-                    <div class="wpaff-field-section">
-                        <label class="wpaff-text-color"
-                            for="aff_last_name"><?php echo esc_attr__('Last Name', 'wp-affiliate') ?><span
-                                class="wpaff-mandatory-field">*</span></label>
-                        <input class="wpaff-input input-text affiliate-field" id="aff_last_name"
-                            name="last_name"
-                            type="text"
-                            placeholder="Doe" value="<?php echo esc_attr($lastName) ?>">
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-                </div>
-                <div class="wpaff-two-columns">
-                    <div class="wpaff-field-section">
-                        <label for="aff_email"> <?php echo esc_attr__('Email', 'wp-affiliate') ?> <span
-                                class="wpaff-mandatory-field">*</span></label>
-                        <input class="wpaff-input input-text affiliate-field" type="email" id="aff_email"
-                            name="email"
-                            placeholder="johndoe@example.com" value="<?php echo esc_attr($email) ?>">
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-
-                    <div class="wpaff-field-section">
-                        <label for="aff_phone_number"><?php echo esc_attr__('Phone Number', 'wp-affiliate') ?> <span
-                                class="wpaff-mandatory-field">*</span></label>
-                        <input class="wpaff-input input-text affiliate-field" name="phone_number"
-                            id="aff_phone_number"
-                            type="text" placeholder="9876543210">
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-                </div>
+        <div class="wpaff-two-columns">
+            <div class="wpaff-field-section">
+                <label for="aff_first_name"><?php esc_html_e('Nombre', 'wp-affiliate'); ?> <span class="wpaff-mandatory-field">*</span></label>
+                <input class="wpaff-input input-text affiliate-field" name="first_name" id="aff_first_name" type="text"
+                       autocomplete="given-name" value="<?php echo esc_attr($firstName); ?>">
+                <p class="wpaff-text-danger" role="alert"></p>
             </div>
 
-            <div class="wpaff-shipping-info-section wpaff-each-section">
-                <div class="wpaff-address-section wpaff-field-section">
-                    <label for="aff_address"><?php echo esc_attr__('Address', 'wp-affiliate') ?> <span
-                            class="wpaff-mandatory-field">*</span></label>
-                    <input class="wpaff-input input-text affiliate-field" name="address" id="aff_address"
-                        type="text"
-                        placeholder=<?php echo esc_attr__('Address', 'wp-affiliate') ?>>
-                    <p class="wpaff-text-danger"></p>
-                </div>
-
-                <div class="wpaff-two-columns">
-                    <div class="wpaff-field-section">
-                        <label for="aff_city"><?php echo esc_attr__('City', 'wp-affiliate') ?> <span
-                                class="wpaff-mandatory-field">*</span></label>
-                        <input class="wpaff-input input-text affiliate-field" name="city" id="aff_city"
-                            type="text"
-                            placeholder=<?php echo esc_attr__('City', 'wp-affiliate') ?>>
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-
-                    <div class="wpaff-field-section">
-                        <label for="aff_zip_code"><?php echo esc_attr__('Zip Code', 'wp-affiliate') ?> <span
-                                class="wpaff-mandatory-field">*</span></label>
-                        <input class="wpaff-input input-text affiliate-field" id="aff_zip_code"
-                            name="zip_code"
-                            type="text"
-                            placeholder=<?php echo esc_attr__('Zip Code', 'wp-affiliate') ?>>
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-                </div>
-
-                <div class="wpaff-two-columns">
-                    <div class="wpaff-country-section wpaff-field-section">
-                        <label for="aff_country"><?php echo esc_attr__('Country', 'wp-affiliate') ?> <span
-                                class="wpaff-mandatory-field">*</span></label>
-                        <select class="affiliate-field" name="country" id="aff_country">
-                            <option value="">Select Option</option>
-                            <?php foreach ($countries as $value => $label) { ?>
-                                <option value="<?php echo esc_attr($value) ?>" <?php echo $default_country_code == $value ? 'selected' : '' ?>><?php echo esc_html($label) ?></option>
-                            <?php } ?>
-                        </select>
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-
-
-                    <div class="wpaff-field-section">
-                        <label for="aff_state"><?php echo esc_attr__('State', 'wp-affiliate') ?></label>
-                        <select class="affiliate-field" name="state" id="aff_state">
-                            <option value="">Select Option</option>
-                            <?php foreach (\WPAffiliate\App\Helpers\WC::getStates($default_country_code ?? '') ?? [] as $value => $label) { ?>
-                                <option value="<?php echo esc_attr($value) ?>">
-                                    <?php echo esc_html($label) ?>
-                                </option>
-                            <?php } ?>
-                        </select>
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="wpaff-social-links-section wpaff-each-section">
-                <div>
-                    <span class="wpaff-text-color"><?php echo esc_attr__('Social Links', 'wp-affiliate') ?></span>
-                </div>
-
-                <div class="wpaff-two-columns">
-                    <div class="wpaff-field-section">
-                        <label for="aff_facebook_url"><?php echo esc_attr__('Facebook', 'wp-affiliate') ?></label>
-                        <input class="wpaff-input input-text affiliate-field" id="aff_facebook_url"
-                            name="facebook_url"
-                            type="url" placeholder="https://www.facebook.com/">
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-
-                    <div class="wpaff-field-section">
-                        <label for="aff_youtube_url"><?php echo esc_attr__('Youtube', 'wp-affiliate') ?></label>
-                        <input class="wpaff-input input-text affiliate-field" id="aff_youtube_url"
-                            name="youtube_url"
-                            type="url" placeholder="https://www.youtube.com/">
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-                </div>
-
-
-                <div class="wpaff-two-columns">
-                    <div class="wpaff-field-section">
-                        <label class="wpaff-text-color"
-                            for="aff_tiktok_url"><?php echo esc_attr__('Tiktok', 'wp-affiliate') ?></label>
-                        <input class="wpaff-input input-text affiliate-field" id="aff_tiktok_url"
-                            name="tiktok_url"
-                            type="url" placeholder="https://www.johndoe.com/">
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-
-                    <div class="wpaff-field-section">
-                        <label class="wpaff-text-color"
-                            for="aff_twitter_url"><?php echo esc_attr__('Twitter', 'wp-affiliate') ?></label>
-                        <input class="wpaff-input input-text affiliate-field" id="aff_twitter_url"
-                            name="twitter_url"
-                            type="url" placeholder="https://www.twitter.com/">
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-                </div>
-
-                <div class="wpaff-two-columns">
-                    <div class="wpaff-field-section">
-                        <label class="wpaff-text-color"
-                            for="aff_instagram_url"><?php echo esc_attr__('Instagram', 'wp-affiliate') ?></label>
-                        <input class="wpaff-input input-text affiliate-field" id="aff_instagram_url"
-                            name="instagram_url"
-                            type="url" placeholder="https://www.instagram.com/">
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-
-                    <div class="wpaff-field-section">
-                        <label class="wpaff-text-color"
-                            for="aff_website_url"><?php echo esc_attr__('Website', 'wp-affiliate') ?></label>
-                        <input class="wpaff-input input-text affiliate-field" id="aff_website_url"
-                            name="website_url"
-                            type="url" placeholder="https://www.johndoe.com/">
-                        <p class="wpaff-text-danger"></p>
-                    </div>
-                </div>
-                <div class="wpaff-linkedin-section wpaff-field-section">
-                    <label for="linkedin_url"><?php echo esc_attr__('Linkedin', 'wp-affiliate') ?></label>
-                    <input class="wpaff-input input-text affiliate-field" name="linkedin_url"
-                        id="aff_linkedin_url"
-                        type="url" placeholder="https://www.linkedin.com/in/johndoe/">
-                    <p class="wpaff-text-danger"></p>
-                </div>
-
-                <?php
-                do_action('wpaff_wpaff-store-front-custom-fields');
-                ?>
-            </div>
-
-            <div class="wpaff-save-button wpaff-each-section">
-                <button class="wpaff-reg-btn wp-element-button wp-block-button__link" type="submit"
-                    id="wpaff-reg-btn">
-                    <span><?php echo esc_attr__('Register', 'wp-affiliate') ?></span>
-                </button>
+            <div class="wpaff-field-section">
+                <label for="aff_last_name"><?php esc_html_e('Apellidos', 'wp-affiliate'); ?> <span class="wpaff-mandatory-field">*</span></label>
+                <input class="wpaff-input input-text affiliate-field" name="last_name" id="aff_last_name" type="text"
+                       autocomplete="family-name" value="<?php echo esc_attr($lastName); ?>">
+                <p class="wpaff-text-danger" role="alert"></p>
             </div>
         </div>
+
+        <div class="wpaff-two-columns">
+            <div class="wpaff-field-section">
+                <label for="aff_email"><?php esc_html_e('Email', 'wp-affiliate'); ?> <span class="wpaff-mandatory-field">*</span></label>
+                <input class="wpaff-input input-text affiliate-field" name="email" id="aff_email" type="email"
+                       autocomplete="email" value="<?php echo esc_attr($email); ?>">
+                <p class="wpaff-text-danger" role="alert"></p>
+            </div>
+
+            <div class="wpaff-field-section">
+                <label for="aff_phone_number"><?php esc_html_e('Teléfono', 'wp-affiliate'); ?> <span class="wpaff-mandatory-field">*</span></label>
+                <input class="wpaff-input input-text affiliate-field" name="phone_number" id="aff_phone_number" type="tel"
+                       autocomplete="tel">
+                <p class="wpaff-text-danger" role="alert"></p>
+            </div>
+        </div>
+
+        <div class="wpaff-field-section">
+            <label for="aff_country"><?php esc_html_e('País', 'wp-affiliate'); ?> <span class="wpaff-mandatory-field">*</span></label>
+            <select class="affiliate-field" name="country" id="aff_country" autocomplete="country">
+                <option value=""><?php esc_html_e('Elige tu país', 'wp-affiliate'); ?></option>
+                <?php foreach ($countries as $value => $label) : ?>
+                    <option value="<?php echo esc_attr($value); ?>" <?php selected($default_country_code, $value); ?>><?php echo esc_html($label); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <p class="wpaff-text-danger" role="alert"></p>
+        </div>
+
+        <div class="wpaff-field-section">
+            <label for="aff_social_links"><?php esc_html_e('Redes sociales o web', 'wp-affiliate'); ?> <span class="wpaff-optional"><?php esc_html_e('(opcional)', 'wp-affiliate'); ?></span></label>
+            <ul class="wpaff-social-list" id="wpaff-social-list" hidden></ul>
+            <div class="wpaff-social-row">
+                <?php // Sin name: lo que se envia es la lista de enlaces añadidos. ?>
+                <input class="wpaff-input input-text affiliate-field" id="aff_social_links" type="text" inputmode="url"
+                       autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="instagram.com/tu_usuario">
+                <button type="button" class="wpaff-social-add" id="wpaff-social-add"><span aria-hidden="true">+</span> <?php esc_html_e('Añadir', 'wp-affiliate'); ?></button>
+            </div>
+            <p class="wpaff-text-danger" role="alert"></p>
+        </div>
+
+        <?php do_action('wpaff_wpaff-store-front-custom-fields'); ?>
+
+        <div class="wpaff-save-button">
+            <p class="wpaff-text-danger" id="wpaff-form-message" role="alert"></p>
+            <button class="wpaff-reg-btn" type="submit" id="wpaff-reg-btn">
+                <span><?php esc_html_e('Registrarme', 'wp-affiliate'); ?></span>
+            </button>
+        </div>
     </form>
-    <div id="confirmation-block" class="hide">
-            <?php echo wp_kses_post($affiliate_success_message); ?>
+
+    <div id="confirmation-block" class="hide" role="status" tabindex="-1">
+        <?php echo wp_kses_post($affiliate_success_message); ?>
     </div>
 </div>

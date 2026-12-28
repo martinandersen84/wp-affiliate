@@ -24,6 +24,7 @@ class Affiliate extends Model
     public const  ORDER_AFFILIATE_SESSION_EMIL = '_wpaff_order_session_email';
     public const  ORDER_RECURRING_ID = '_wpaff_recurring_order_id';
     public const ORDER_PLACED_EMAIL_SEND = '_wpaff_order_email_send';
+    public const MAX_SOCIAL_LINKS = 10;
 
 
     public function createTable()
@@ -192,6 +193,60 @@ class Affiliate extends Model
         if (!is_array($links) || empty($links)) return null;
 
         return Functions::arrayToJson($links);
+    }
+
+    /**
+     * Redes y webs de un afiliado como lista de URLs.
+     *
+     * Hasta 0.5.1 se guardaban con una clave por red ({"facebook_url": "..."});
+     * ahora son una lista. Se leen los dos formatos.
+     *
+     * @return string[]
+     */
+    public static function socialLinksList($json)
+    {
+        $links = Functions::jsonDecode($json ?? '');
+
+        if (!is_array($links)) {
+            return [];
+        }
+
+        return array_values(array_filter($links, function ($link) {
+            return is_string($link) && $link !== '';
+        }));
+    }
+
+    /**
+     * Limpia las redes enviadas en el formulario de registro.
+     *
+     * @return array{0: string[], 1: string[]} [URLs validas, entradas no validas]
+     */
+    public static function parseSocialLinks($raw)
+    {
+        $valid = [];
+        $invalid = [];
+
+        foreach ((array)$raw as $item) {
+            $item = is_string($item) ? trim($item) : '';
+
+            if ($item === '') {
+                continue;
+            }
+
+            $url = preg_match('#^https?://#i', $item) ? $item : 'https://' . $item;
+            $url = esc_url_raw($url, ['http', 'https']);
+            $host = (string)wp_parse_url($url, PHP_URL_HOST);
+
+            // Sin dominio (p. ej. "@usuario") no se sabe de que red es.
+            if (strpos($item, '@') === 0 || !preg_match('/^[^.\s]+(\.[^.\s]+)+$/', $host) || strlen($url) > 300) {
+                $invalid[] = $item;
+                continue;
+            }
+
+            $valid[] = $url;
+        }
+
+        return [array_slice(array_values(array_unique($valid)), 0, self::MAX_SOCIAL_LINKS), $invalid];
     }
 
     public static function getSocialLinks($links)

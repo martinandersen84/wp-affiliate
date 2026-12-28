@@ -1,179 +1,208 @@
-#wpaff-registration-form .wpaff-section {
-    border: 1px solid inherit;
-    border-radius: 5px;
+#wpaff-registration-block {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
 }
 
-#wpaff-registration-form p,
-input {
-    margin: 0 !important;
-}
-
-
-#wpaff-registration-form .wpaff-header-section {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid inherit;
-    padding: 0rem;
-}
-
-#wpaff-registration-form .wpaff-header-right {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-}
-
-#wpaff-registration-form .wpaff-email-section p,
-#wpaff-registration-form .wpaff-email-section a {
-    padding: 0px !important;
-    margin: 0 !important;
-}
-
-#wpaff-registration-form .wpaff-personal-info-section div {
-    margin: 0 !important;
-}
-
-#wpaff-registration-form .wpaff-personal-info-section,
-#wpaff-registration-form .wpaff-personal--section,
-#wpaff-registration-form .wpaff-link-section,
-#wpaff-registration-form .wpaff-social-links-section,
-#wpaff-registration-form .wpaff-shipping-info-section {
-    border-radius: 10px;
-    padding: 0 !important;
-    margin: 0 !important;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-#wpaff-registration-form .wpaff-each-section>div {
-    padding: 0rem 0 !important;
-}
-
-#wpaff-registration-form .wpaff-two-columns {
-    display: flex;
-    width: 100%;
-    gap: 1rem;
-}
-
+#wpaff-registration-block .hide,
 #wpaff-registration-form.hide {
     display: none;
 }
 
-#wpaff-registration-form .wpaff-two-columns>div {
-    width: 50%;
-}
-
-
-#wpaff-registration-form .wpaff-save-button {
-    display: flex;
-    justify-content: end;
-}
-
-#wpaff-registration-form .wpaff-save-button button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    ;
-    gap: 20px;
-    width: 150px;
-}
-
-#wpaff-registration-form .wpaff-main-content {
-    margin: 1rem 0 !important;
-}
-
-#wpaff-registration-form .wpaff-text-danger {
-    color: red;
-    margin: 0 !important;
-}
-
-#wpaff-registration-form .wpaff-settings-tabcontent {
-    padding: 24px !important;
-    margin: 0 !important;
+#wpaff-registration-form {
     display: flex;
     flex-direction: column;
     gap: 20px;
+    max-width: 100%;
 }
 
-#wpaff-registration-form div span {
-    font-weight: 500;
-    font-size: medium;
+#wpaff-registration-form p,
+#wpaff-registration-form input,
+#wpaff-registration-form select {
+    margin: 0 !important;
+}
+
+#wpaff-registration-form .wpaff-two-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
 }
 
 #wpaff-registration-form .wpaff-field-section {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+    min-width: 0;
 }
-
-#wpaff-registration-form .wpaff-field-section label {
-    display: flex;
-    flex-direction: row;
-    justify-content: start;
-    gap: 10px;
-}
-
 
 #wpaff-registration-form label {
-    font-weight: 500;
     font-size: 14px;
-}
-
-#wpaff-registration-form input,
-select {
     font-weight: 500;
-    padding: 0.5rem 0.75rem;
 }
 
-#wpaff-registration-form {
-    max-width: 100% !important;
+#wpaff-registration-form .wpaff-mandatory-field,
+#wpaff-registration-form .wpaff-text-danger {
+    color: #c00;
 }
 
-#wpaff-registration-block {
-    max-width: 60%;
-    margin: auto;
+#wpaff-registration-form .wpaff-text-danger {
+    font-size: 14px;
+    line-height: 1.4;
 }
 
-@media screen and (max-width:640px) {
-
-    #wpaff-registration-block {
-        max-width: 90%;
-        margin: auto;
-    }
-
-    #wpaff-registration-form .wpaff-two-columns {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        gap: 1rem;
-    }
-
-    #wpaff-registration-form .wpaff-two-columns>div {
-        width: 100%;
-    }
-
-    #wpaff-registration-form .wpaff-save-button{
-        display: flex;
-        justify-content: center;
-    }
-}
-
-#wpaff-registration-block>#confirmation-block {
-    width: 100%;
-}
-
-#wpaff-registration-block #confirmation-block.hide {
+#wpaff-registration-form .wpaff-text-danger:empty {
     display: none;
 }
 
-.wpaff-mandatory-field {
-    color: red;
+#wpaff-registration-form .wpaff-optional {
+    font-weight: 400;
+    opacity: .7;
 }
 
+#wpaff-registration-form input.wpaff-input,
+#wpaff-registration-form select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem 0.75rem;
+    font-weight: 500;
+}
+
+/* Redes sociales */
+#wpaff-registration-form .wpaff-social-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+#wpaff-registration-form .wpaff-social-row input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+}
+
+#wpaff-registration-form .wpaff-social-add {
+    flex: none;
+    margin: 0;
+    padding: 0 16px;
+    min-height: 40px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    border-radius: 4px;
+    color: inherit !important;
+    background: transparent !important;
+    border: 1px solid currentColor !important;
+}
+
+#wpaff-registration-form .wpaff-social-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#wpaff-registration-form .wpaff-social-list[hidden] {
+    display: none;
+}
+
+#wpaff-registration-form .wpaff-social-list li {
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 0 0 12px;
+    font-size: 14px;
+    border-radius: 4px;
+    background: rgba(127, 127, 127, .15);
+}
+
+#wpaff-registration-form .wpaff-social-list li span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#wpaff-registration-form .wpaff-social-remove {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    color: inherit !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+/* Envio */
+#wpaff-registration-form .wpaff-save-button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+}
+
+#wpaff-registration-form .wpaff-reg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 160px;
+    min-height: 46px;
+    margin: 0;
+    padding: 0 24px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    border-radius: 4px;
+    color: var(--wpaff-btn-text, #fff) !important;
+    background: var(--wpaff-btn-bg, #000) !important;
+    border: 1px solid var(--wpaff-btn-bg, #000) !important;
+}
+
+#wpaff-registration-form .wpaff-reg-btn:hover {
+    opacity: .85;
+}
+
+#wpaff-registration-form .wpaff-reg-btn:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+#wpaff-registration-form button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+#wpaff-registration-form .wpaff-reg-btn:focus-visible {
+    outline-color: var(--wpaff-btn-bg, #000);
+}
+
+@media screen and (max-width: 640px) {
+    #wpaff-registration-block {
+        padding: 16px;
+    }
+
+    #wpaff-registration-form .wpaff-two-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #wpaff-registration-form .wpaff-reg-btn {
+        width: 100%;
+    }
+}
 
 .wpaff-loader {
     width: 20px;
@@ -189,7 +218,7 @@ select {
     position: absolute;
     inset: 0px;
     border-radius: 100%;
-    border: 5px solid #FFF;
+    border: 3px solid currentColor;
     animation: wpaffPrixClipFix 2s linear infinite;
 }
 

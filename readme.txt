@@ -4,7 +4,7 @@ Tags: woocommerce, affiliate, comisiones, cupones, marketing
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.3
-Stable tag: 0.5.1
+Stable tag: 0.6.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,6 +45,21 @@ mantenimiento desde 2025. Respecto al original:
 4. Revisa **WP Affiliate → Ajustes**, en particular la aprobación automática de comisiones.
 
 == Changelog ==
+
+= 0.6.0 =
+* Alta manual de afiliados: botón «Añadir afiliado» en WP Affiliate > Afiliados. Nombre,
+  email y programa; el código es opcional (si se deja vacío se genera uno). El afiliado
+  queda aprobado con su cupón. Puede crear también su cuenta en la tienda y enviarle el
+  email de afiliado aprobado. Si ya tiene cuenta con ese email, queda vinculada.
+* Formulario de registro más corto: fuera dirección, ciudad, código postal y provincia;
+  solo se pide el país. Las redes sociales pasan de siete campos a uno, con «Añadir».
+* Formulario de registro en español, con los errores junto a cada campo en lugar de
+  ventanas emergentes.
+* El botón del formulario usa el color principal de Ajustes: con algunos temas salía en
+  blanco sobre gris claro.
+* La ficha del afiliado muestra su país y sus redes.
+* Los nombres con apóstrofo (O'Neil) ya no se guardan con una barra.
+* El CSS del formulario ya no afecta a otros campos de la misma página.
 
 = 0.5.1 =
 * Actualizaciones: el comprobador de actualizaciones arranca en todas las peticiones, no

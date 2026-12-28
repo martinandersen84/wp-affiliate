@@ -1,193 +1,226 @@
-jQuery(document).ready(function ($) {
-  const wpaff_store_data = window.wpaff_relay_store;
+jQuery(function ($) {
+  const store = window.wpaff_relay_store;
+  const text = window.wpaffRegistration;
 
-  function clearFields() {
-    $(".affiliate-field").val("");
+  const $form = $("#wpaff-registration-form");
+  const $button = $("#wpaff-reg-btn");
+  const $linkInput = $("#aff_social_links");
+  const $linkList = $("#wpaff-social-list");
+
+  let links = [];
+
+  /* Errores ------------------------------------------------------------ */
+
+  function showError($field, message) {
+    $field
+      .attr("aria-invalid", "true")
+      .closest(".wpaff-field-section")
+      .find(".wpaff-text-danger")
+      .text(message);
   }
 
-  function showValidationError(jqXhr) {
-    let errors = jqXhr.responseJSON.data;
+  function clearError($field) {
+    $field
+      .removeAttr("aria-invalid")
+      .closest(".wpaff-field-section")
+      .find(".wpaff-text-danger")
+      .text("");
+  }
 
-    for (error in errors) {
-      if (error == "recaptcha") {
-        alert(errors[error][0] ?? "Google Recaptcha Failed");
-      }
-      let errorElement = $(`#aff_${error}`).next();
+  $form.on("input change", ".affiliate-field", function () {
+    clearError($(this));
+  });
 
-      if (errorElement) {
-        errorElement.html(errors[error][0]);
-      }
-    }
+  function showFormMessage(message) {
+    $("#wpaff-form-message").text(message);
   }
 
   function clearErrors() {
-    $(".wpaff-text-danger").html("");
+    $form.find(".wpaff-text-danger").text("");
+    $form.find("[aria-invalid]").removeAttr("aria-invalid");
   }
 
-  $("#wpaff-registration-form").on("submit", function (e) {
-    let current = this;
-    let wpaff_store_data = window.wpaff_relay_store;
-    e.preventDefault();
-    clearErrors();
+  function showValidationErrors(errors) {
+    if (errors.recaptcha) {
+      showFormMessage(text.captcha);
+      return;
+    }
 
-    let details = new FormData(this);
+    Object.keys(errors).forEach(function (field) {
+      const $field = $("#aff_" + field);
 
-    if (wpaff_store_data.enable_spam_verification) {
-      grecaptcha.ready(function () {
-        // do request for recaptcha token
-        // response is promise with passed token
-        try {
-          grecaptcha
-            .execute(wpaff_store_data.recaptcha_site_key, {
-              action: "validate_captcha",
-            })
-            .then(function (token) {
-              // add token value to form
-              document.getElementById("g-recaptcha-response").value = token;
+      if ($field.length) {
+        showError($field, [].concat(errors[field])[0]);
+      }
+    });
 
-              wpRelayDisableRegisterButton();
+    showFormMessage(text.checkFields);
+    $form.find("[aria-invalid]").first().trigger("focus");
+  }
 
-              let data = {};
+  /* Redes sociales ------------------------------------------------------ */
 
-              details.append("method", "new_affiliate_registration");
-              details.append(
-                "g-recaptcha-response",
-                $("#g-recaptcha-response").val(),
-              );
+  // Acepta "instagram.com/usuario" y direcciones completas. "" si no es valida.
+  function normalizeLink(value) {
+    if (/^@|\s/.test(value)) {
+      return "";
+    }
 
-              details.forEach(function (value, key) {
-                data[key] = value;
-              });
+    try {
+      const url = new URL(/^https?:\/\//i.test(value) ? value : "https://" + value);
 
-              $.ajax(wpaff_store_data.ajax_url, {
-                type: "POST", // http method
-                data: data,
-                contentType: "application/x-www-form-urlencoded",
-                success: function (data, status, xhr) {
-                  clearFields();
-                  $("#wpaff-registration-form").addClass("hide");
-                  $(
-                    "#wpaff-registration-block #confirmation-block",
-                  ).removeClass("hide");
-                },
-                error: function (jqXhr, textStatus, errorMessage) {
-                  if (jqXhr.status == 422) {
-                    showValidationError(jqXhr);
-                    alert("Validation Failed");
-                  } else {
-                    alert(
-                      (jqXhr.responseJSON && jqXhr.responseJSON.data && jqXhr.responseJSON.data.message) || "Server Error Occurred, Unable to Capture Your Request",
-                    );
-                  }
-                },
-                complete: function () {
-                  wpRelayEnableRegisterButton();
-                },
-              });
-            });
-        } catch (err) {
-          console.log(err.message);
-          alert(
-            "Invalid Site Key Provided for Recaptcha. For further assistance, kindly contact the site owner directly.",
-          );
-        }
-      });
-    } else {
-      wpRelayDisableRegisterButton();
+      return /^[^.]+(\.[^.]+)+$/.test(url.hostname) ? url.href : "";
+    } catch (e) {
+      return "";
+    }
+  }
 
-      let data = {};
+  function renderLinks() {
+    $linkList.empty().prop("hidden", links.length === 0);
 
-      details.append("method", "new_affiliate_registration");
+    links.forEach(function (link) {
+      const label = link.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
 
-      details.forEach(function (value, key) {
-        data[key] = value;
-      });
+      $("<li>")
+        .append($("<span>").text(label))
+        .append(
+          $('<button type="button" class="wpaff-social-remove">&times;</button>')
+            .attr("aria-label", text.remove + " " + label)
+            .on("click", function () {
+              links = links.filter((item) => item !== link);
+              renderLinks();
+              $linkInput.trigger("focus");
+            }),
+        )
+        .appendTo($linkList);
+    });
+  }
 
-      $.ajax(wpaff_store_data.ajax_url, {
-        type: "POST", // http method
-        data: data,
-        contentType: "application/x-www-form-urlencoded",
-        success: function (data, status, xhr) {
-          clearFields();
-          $("#wpaff-registration-form").addClass("hide");
-          $("#wpaff-registration-block #confirmation-block").removeClass(
-            "hide",
-          );
-        },
-        error: function (jqXhr, textStatus, errorMessage) {
-          if (jqXhr.status == 422) {
-            showValidationError(jqXhr);
-            alert("Validation Failed");
-          } else {
-            alert((jqXhr.responseJSON && jqXhr.responseJSON.data && jqXhr.responseJSON.data.message) || "Server Error Occurred, Unable to Capture Your Request");
-          }
-        },
-        complete: function () {
-          wpRelayEnableRegisterButton();
-        },
-      });
+  // Pasa a la lista lo que haya escrito. false si no es un enlace valido.
+  function addTypedLink() {
+    const value = $linkInput.val().trim();
+
+    clearError($linkInput);
+
+    if (!value) {
+      return true;
+    }
+
+    const link = normalizeLink(value);
+
+    if (!link) {
+      showError($linkInput, text.invalidLink);
+      return false;
+    }
+
+    if (!links.includes(link)) {
+      if (links.length >= Number(text.maxLinks)) {
+        showError($linkInput, text.tooManyLinks);
+        return false;
+      }
+
+      links.push(link);
+      renderLinks();
+    }
+
+    $linkInput.val("");
+
+    return true;
+  }
+
+  $("#wpaff-social-add").on("click", function () {
+    addTypedLink();
+    $linkInput.trigger("focus");
+  });
+
+  $linkInput.on("keydown", function (e) {
+    if (e.key === "Enter" && $linkInput.val().trim()) {
+      e.preventDefault();
+      addTypedLink();
     }
   });
 
-  $("#aff_country").change(function (e) {
-    let wpaff_store_data = window.wpaff_relay_store;
-    let countryCode = e.target.value;
+  /* Envio --------------------------------------------------------------- */
 
-    // let details = new FormData()
+  function setBusy(busy) {
+    $button.prop("disabled", busy).find(".wpaff-loader").remove();
 
-    let data = {
-      country_code: countryCode,
-      action: $("#wp_relay_action_name").val(),
-      method: "get_wc_states_for_store_front",
-      store_front: true,
-    };
-    $.ajax(wpaff_store_data.ajax_url, {
-      type: "POST", // http method
-      data: data,
-      success: function (data, status, xhr) {
-        updateSelectOptionsFromArray("aff_state", data.data);
-      },
-      error: function (jqXhr, textStatus, errorMessage) {
-        console.log("Unable to Fetch State List");
-        updateSelectOptionsFromArray("aff_state", []);
-      },
+    if (busy) {
+      $button.append('<span class="wpaff-loader" aria-hidden="true"></span>');
+    }
+  }
+
+  function send(token) {
+    const data = { method: "new_affiliate_registration", social_links: links };
+
+    new FormData($form[0]).forEach(function (value, key) {
+      data[key] = value;
+    });
+
+    if (token) {
+      data["g-recaptcha-response"] = token;
+    }
+
+    $.ajax(store.ajax_url, { type: "POST", data: data })
+      .done(function () {
+        $form.addClass("hide");
+        $("#confirmation-block").removeClass("hide").trigger("focus");
+      })
+      .fail(function (xhr) {
+        const body = (xhr.responseJSON && xhr.responseJSON.data) || {};
+
+        if (xhr.status === 422) {
+          showValidationErrors(body);
+        } else {
+          showFormMessage(body.message || text.serverError);
+        }
+      })
+      .always(function () {
+        setBusy(false);
+      });
+  }
+
+  $form.on("submit", function (e) {
+    e.preventDefault();
+
+    if ($button.prop("disabled")) {
+      return;
+    }
+
+    clearErrors();
+
+    // Si ha escrito un enlace sin pulsar «Añadir», cuenta igual.
+    if (!addTypedLink()) {
+      $linkInput.trigger("focus");
+      return;
+    }
+
+    setBusy(true);
+
+    if (!store.enable_spam_verification) {
+      send();
+      return;
+    }
+
+    function captchaFailed() {
+      setBusy(false);
+      showFormMessage(text.captcha);
+    }
+
+    // Bloqueado (extension, red...): sin esto el boton no haria nada.
+    if (typeof grecaptcha === "undefined") {
+      captchaFailed();
+      return;
+    }
+
+    grecaptcha.ready(function () {
+      try {
+        grecaptcha
+          .execute(store.recaptcha_site_key, { action: "validate_captcha" })
+          .then(send, captchaFailed);
+      } catch (err) {
+        captchaFailed();
+      }
     });
   });
-
-  function updateSelectOptionsFromArray(
-    selectElementId,
-    options,
-    selectedValue = null,
-  ) {
-    let selectElement = document.getElementById(selectElementId);
-    selectElement.innerHTML = ""; // Clear existing options
-
-    let optionElement = document.createElement("option");
-    optionElement.value = "";
-    optionElement.textContent = "Select Option";
-    selectElement.appendChild(optionElement);
-
-    options.map((item) => {
-      let label = item.label;
-      optionElement = document.createElement("option");
-      optionElement.value = item.value;
-      optionElement.textContent = label;
-      if (selectedValue !== null && item.value === selectedValue) {
-        optionElement.selected = true;
-      }
-      selectElement.appendChild(optionElement);
-    });
-  }
-
-  function wpRelayDisableRegisterButton() {
-    $("#wpaff-reg-btn").append('<span class="wpaff-loader"></span>');
-    $("#wpaff-reg-btn").attr("disabled", true);
-    $("#wpaff-reg-btn").css("opacity", 0.5);
-  }
-
-  function wpRelayEnableRegisterButton() {
-    $("#wpaff-reg-btn").attr("disabled", false);
-    $("#wpaff-reg-btn").css("opacity", 1);
-    $("#wpaff-reg-btn .wpaff-loader").remove();
-  }
 });

@@ -837,6 +837,9 @@ class AffiliateController
 
         if (empty($member)) return;
 
+        // WordPress pasa estos datos con barras (O\'Neil).
+        $updated_data = wp_unslash($updated_data);
+
         $updated_email = $updated_data['user_email'] ?? '';
         $updated_first_name = $updated_data['first_name'] ?? '';
         $updated_last_name = $updated_data['last_name'] ?? '';

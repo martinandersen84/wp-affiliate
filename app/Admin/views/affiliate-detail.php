@@ -10,7 +10,13 @@
 defined('ABSPATH') or exit;
 
 use WPAffiliate\App\Admin\Helper;
+use WPAffiliate\App\Helpers\Functions;
 use WPAffiliate\Core\Models\Affiliate;
+
+$address = Functions::jsonDecode($affiliate->shipping_address ?? '');
+$countryCode = is_array($address) ? (string)($address['country'] ?? '') : '';
+$country = WC()->countries->get_countries()[$countryCode] ?? $countryCode;
+$socialLinks = Affiliate::socialLinksList($affiliate->social_links);
 
 $name = trim($affiliate->first_name . ' ' . $affiliate->last_name) ?: $affiliate->email;
 ?>
@@ -60,6 +66,19 @@ $name = trim($affiliate->first_name . ' ' . $affiliate->last_name) ?: $affiliate
                 <tr>
                     <th><?php esc_html_e('Teléfono', 'wp-affiliate'); ?></th>
                     <td><?php echo esc_html($affiliate->phone_number ?: '—'); ?></td>
+                </tr>
+                <tr>
+                    <th><?php esc_html_e('País', 'wp-affiliate'); ?></th>
+                    <td><?php echo esc_html($country ?: '—'); ?></td>
+                </tr>
+                <tr>
+                    <th><?php esc_html_e('Redes y web', 'wp-affiliate'); ?></th>
+                    <td>
+                        <?php foreach ($socialLinks as $link) : ?>
+                            <a href="<?php echo esc_url($link); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($link); ?></a><br>
+                        <?php endforeach; ?>
+                        <?php echo $socialLinks ? '' : '&mdash;'; ?>
+                    </td>
                 </tr>
                 <tr>
                     <th><?php esc_html_e('Alta', 'wp-affiliate'); ?></th>

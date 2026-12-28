@@ -35,14 +35,27 @@ class RegisterController
 
         $request->validate(new AffiliateRegisterRequest());
 
+        // Sin sanear aqui: sanitize_text_field quita los %xx de las URLs. Lo hace parseSocialLinks.
+        [$socialLinks, $invalidLinks] = Affiliate::parseSocialLinks(wp_unslash($request->getOriginal('social_links', [])));
+
+        if ($invalidLinks) {
+            Response::success([
+                'social_links' => [sprintf(
+                    /* translators: %s: enlace no valido */
+                    __('«%s» no es un enlace válido. Pega la dirección completa del perfil.', 'wp-affiliate'),
+                    sanitize_text_field($invalidLinks[0])
+                )],
+            ], 422);
+        }
+
         Database::beginTransaction();
 
         try {
             //create member
             $memberData = [];
 
-            $memberData['first_name'] = $request->get('first_name');
-            $memberData['last_name'] = $request->get('last_name');
+            $memberData['first_name'] = wp_unslash($request->get('first_name'));
+            $memberData['last_name'] = wp_unslash($request->get('last_name'));
             $memberData['email'] = $email = $request->get('email');
             $memberData['type'] = $type = 'affiliate';
             $memberData['created_at'] = Functions::currentUTCTime();
@@ -61,26 +74,8 @@ class RegisterController
             $affiliateData['status'] = 'pending';
             $affiliateData['member_id'] = $memberId;
             $affiliateData['phone_number'] = $request->get('phone_number');
-            $shippingDetails = [
-                'address' => $request->get('address'),
-                'city' => $request->get('city'),
-                'zip_code' => $request->get('zip_code'),
-                'state' => $request->get('state'),
-                'country' => $request->get('country'),
-            ];
-
-            $socialLinks = [
-                'facebook_url' => $request->get('facebook_url'),
-                'tiktok_url' => $request->get('tiktok_url'),
-                'youtube_url' => $request->get('youtube_url'),
-                'twitter_url' => $request->get('twitter_url'),
-                'website_url' => $request->get('website_url'),
-                'linkedin_url' => $request->get('linkedin_url'),
-                'instagram_url' => $request->get('instagram_url'),
-            ];
-
-            $affiliateData['shipping_address'] = wp_json_encode($shippingDetails);
-            $affiliateData['social_links'] = wp_json_encode($socialLinks);
+            $affiliateData['shipping_address'] = wp_json_encode(['country' => $request->get('country')]);
+            $affiliateData['social_links'] = Affiliate::setSocialLinks($socialLinks);
 
             $affiliateData['created_at'] = Functions::currentUTCTime();
             $affiliateData['updated_at'] = Functions::currentUTCTime();
