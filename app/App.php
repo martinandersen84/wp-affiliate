@@ -30,6 +30,7 @@ class App extends Container
             Admin\Menu::init();
             Front\Rewards::init();
             Services\CouponRules::init();
+            Services\CouponAttribution::init();
             Services\WalletTransfer::init();
 
             static::registerShortCodes();

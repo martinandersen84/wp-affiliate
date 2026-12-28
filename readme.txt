@@ -4,7 +4,7 @@ Tags: woocommerce, affiliate, comisiones, cupones, marketing
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.3
-Stable tag: 0.7.0
+Stable tag: 0.7.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -49,6 +49,13 @@ mantenimiento desde 2025. Respecto al original:
    selecciónala en Ajustes. Hacen falta las claves de reCAPTCHA v3.
 
 == Changelog ==
+
+= 0.7.1 =
+* Reglas: nuevo importe fijo por unidad vendida, además del importe por línea del pedido.
+* El código de un afiliado se acepta también con un carrito en el que ningún producto tiene
+  descuento, si el afiliado cobra comisión por ellos: no descuenta nada, pero la venta
+  cuenta. Antes WooCommerce lo rechazaba y el afiliado perdía la comisión.
+* El listado de programas indica las reglas que son solo para algunos afiliados.
 
 = 0.7.0 =
 * Programas: se pueden crear y editar por completo desde el escritorio. Comisión en

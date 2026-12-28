@@ -137,10 +137,15 @@ class RulesHelper
     }
 
 
-    public static function getBonusCommission($amount, $type, $value)
+    /**
+     * «fixed» es por linea del pedido; «fixed_per_unit», por cada unidad.
+     */
+    public static function getBonusCommission($amount, $type, $value, $quantity = 1)
     {
         if ($type == 'fixed') {
             return $value > 0 ? $value : 0;
+        } else if ($type == 'fixed_per_unit') {
+            return $value > 0 ? $value * max(0, (float)$quantity) : 0;
         } else if ($type == 'percentage') {
             return ($amount * ($value / 100));
         }
@@ -245,7 +250,7 @@ class RulesHelper
                 $additional_data[$rule->rule_id]['exclude_taxes'] = $excludeTaxes;
                 $additional_data[$rule->rule_id]['bonus_data'] = $commission_data;
                 $amount = static::getItemAmountForBonusCalculation($item, $excludeTaxes);
-                $product_amount += ($amount > 0) ? static::getBonusCommission($amount, $commission_data['type'], $commission_data['value']) : 0;
+                $product_amount += ($amount > 0) ? static::getBonusCommission($amount, $commission_data['type'], $commission_data['value'], $item->get_quantity()) : 0;
             }
         }
 

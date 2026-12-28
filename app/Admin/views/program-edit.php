@@ -144,6 +144,8 @@ if ($values['rate_type'] === 'tier_based') {
 
     <h2><?php esc_html_e('Descuento para el comprador', 'wp-affiliate'); ?></h2>
 
+    <p class="description"><?php esc_html_e('En los productos sin descuento, el código se acepta igual si el afiliado cobra comisión por ellos.', 'wp-affiliate'); ?></p>
+
     <?php if ($affiliateCount) : ?>
         <p class="description">
             <?php echo esc_html(sprintf(_n('Si cambias algo de este apartado, al guardar se actualiza el cupón de su afiliado (%d) y se pierden los ajustes que le hayas hecho a mano en WooCommerce.', 'Si cambias algo de este apartado, al guardar se actualizan los cupones de sus %d afiliados y se pierden los ajustes que les hayas hecho a mano en WooCommerce.', $affiliateCount, 'wp-affiliate'), $affiliateCount)); ?>

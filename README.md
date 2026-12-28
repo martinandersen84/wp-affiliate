@@ -29,7 +29,8 @@ Programa de afiliados para WooCommerce: seguimiento por enlace y cupón, comisio
 ### Programas
 
 - Cada programa reúne la **comisión del afiliado**, el **descuento del comprador** y el texto que ve el afiliado.
-- Con reglas, la comisión puede depender de los productos, las categorías o los afiliados. Si un producto cumple varias, se suman.
+- Con reglas, la comisión puede depender de los productos, las categorías o los afiliados, y ser un porcentaje, un importe por unidad o un importe por línea del pedido. Si un producto cumple varias, se suman.
+- Se pueden dejar productos sin descuento. El código se acepta igual si el afiliado cobra comisión por ellos.
 - Al cambiar el descuento se actualizan los cupones de sus afiliados. Las comisiones ya generadas no se recalculan.
 - Un afiliado se puede pasar a otro programa sin perder su código.
 

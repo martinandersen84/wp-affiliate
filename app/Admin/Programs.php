@@ -53,6 +53,17 @@ class Programs
         ];
     }
 
+    public static function ruleTypes()
+    {
+        $symbol = html_entity_decode(get_woocommerce_currency_symbol(get_option('woocommerce_currency')));
+
+        return [
+            'percentage'     => '%',
+            'fixed_per_unit' => sprintf(__('%s por unidad', 'wp-affiliate'), $symbol),
+            'fixed'          => sprintf(__('%s por línea del pedido', 'wp-affiliate'), $symbol),
+        ];
+    }
+
     public static function ruleScopes()
     {
         return [
@@ -175,7 +186,7 @@ class Programs
             'id'              => (int)$rule->id,
             'title'           => (string)$rule->title,
             'active'          => $rule->status === Rules::ACTIVE,
-            'type'            => ($data['type'] ?? '') === 'fixed' ? 'fixed' : 'percentage',
+            'type'            => isset(self::ruleTypes()[$data['type'] ?? '']) ? $data['type'] : 'percentage',
             'value'           => (string)($data['value'] ?? ''),
             'based_on'        => $data['based_on'] ?? 'all_products',
             'product_ids'     => self::ids($data['product_ids'] ?? []),
@@ -251,8 +262,18 @@ class Programs
                 'category_not_in_list' => _n('todo menos %d categoría', 'todo menos %d categorías', $count, 'wp-affiliate'),
             ];
 
-            return self::amount($rule['value'], $rule['type'] === 'percentage')
-                . ' (' . sprintf($scopes[$rule['based_on']] ?? $rule['based_on'], $count) . ')';
+            $details = [sprintf($scopes[$rule['based_on']] ?? $rule['based_on'], $count)];
+
+            if ($rule['type'] === 'fixed_per_unit') {
+                array_unshift($details, __('por unidad', 'wp-affiliate'));
+            }
+
+            if ($rule['affiliates_type'] === 'specific') {
+                $affiliates = count($rule['affiliate_ids']);
+                $details[] = sprintf(_n('solo %d afiliado', 'solo %d afiliados', $affiliates, 'wp-affiliate'), $affiliates);
+            }
+
+            return self::amount($rule['value'], $rule['type'] === 'percentage') . ' (' . implode(', ', $details) . ')';
         }, $rules));
     }
 
@@ -412,7 +433,7 @@ class Programs
             return __('ponle un nombre.', 'wp-affiliate');
         }
 
-        if (!in_array($rule['type'], ['percentage', 'fixed'], true) || !self::validAmount($rule['value'], $rule['type'] === 'percentage')) {
+        if (!isset(self::ruleTypes()[$rule['type']]) || !self::validAmount($rule['value'], $rule['type'] === 'percentage')) {
             return __('el valor tiene que ser mayor que 0 y, si es un porcentaje, como mucho 100.', 'wp-affiliate');
         }
 

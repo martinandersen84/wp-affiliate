@@ -6,7 +6,6 @@
  * @var int|string $index
  * @var array      $rule       Ver Programs::emptyRule().
  * @var array      $affiliates
- * @var string     $symbol
  */
 
 defined('ABSPATH') or exit;
@@ -30,8 +29,9 @@ $name = 'rules[' . $index . ']';
             <input type="text" inputmode="decimal" name="<?php echo esc_attr($name); ?>[value]" class="small-text" value="<?php echo esc_attr($rule['value']); ?>">
         </label>
         <select name="<?php echo esc_attr($name); ?>[type]" aria-label="<?php esc_attr_e('Tipo de comisión', 'wp-affiliate'); ?>">
-            <option value="percentage" <?php selected($rule['type'], 'percentage'); ?>>%</option>
-            <option value="fixed" <?php selected($rule['type'], 'fixed'); ?>><?php echo esc_html(sprintf(__('%s por línea del pedido', 'wp-affiliate'), $symbol)); ?></option>
+            <?php foreach (Programs::ruleTypes() as $key => $label) : ?>
+                <option value="<?php echo esc_attr($key); ?>" <?php selected($rule['type'], $key); ?>><?php echo esc_html($label); ?></option>
+            <?php endforeach; ?>
         </select>
         <label>
             <input type="checkbox" name="<?php echo esc_attr($name); ?>[active]" value="1" <?php checked($rule['active']); ?>>
