@@ -14,11 +14,13 @@ Marketing de afiliados para WooCommerce: seguimiento por enlace y cupón, comisi
 
 WP Affiliate gestiona un programa de afiliados sobre WooCommerce:
 
-* **Seguimiento por enlace y por cupón.** Cada afiliado tiene su código de referido y sus cupones; las ventas se atribuyen por cookie o por el cupón aplicado en el pedido.
+* **Afiliados.** Registro público con un formulario corto o alta manual desde el escritorio. Cada programa decide si los registros se aprueban solos o a mano.
+* **Seguimiento por enlace y por cupón.** Cada afiliado tiene un código, que es a la vez su enlace y su cupón. El cupón cuenta siempre; el enlace, solo en la primera compra del cliente con ese afiliado.
 * **Comisiones.** Se calculan automáticamente al pasar el pedido a un estado válido, con base configurable (con o sin envío e impuestos). Aprobación manual o automática, con días de espera para cubrir el plazo de devolución.
-* **Pagos.** Registro de pagos manuales con ajuste del saldo y aviso al afiliado.
-* **Programas.** Varios programas con distintas reglas de comisión: importe fijo, porcentaje, por tramos o por reglas.
-* **Panel del afiliado** en la página «Mi cuenta» de WooCommerce.
+* **Programas.** Comisión fija, por porcentaje, por tramos o por reglas. El escritorio permite editar el nombre, el texto y la aprobación automática, y borrarlos; no crear programas nuevos ni cambiar su comisión.
+* **Pagos.** Registro de pagos manuales con ajuste del saldo y aviso al afiliado. El afiliado puede solicitar el pago por PayPal o pasar su saldo a WP Simple Wallet.
+* **Código exclusivo.** Opcional: el código de afiliado no se combina con otros cupones ni descuentos.
+* **Panel del afiliado** en la página «Mi cuenta» de WooCommerce, con saldo, actividad, pagos y cambio de código.
 
 El panel de administración es PHP nativo e integrado en el escritorio de WordPress.
 
@@ -43,6 +45,8 @@ mantenimiento desde 2025. Respecto al original:
 3. Si vienes de Relay Affiliate / WPRelay Pro, ve a **WP Affiliate → Migrar datos** y
    ejecuta la migración. Haz antes una copia de seguridad y desactiva el plugin antiguo.
 4. Revisa **WP Affiliate → Ajustes**, en particular la aprobación automática de comisiones.
+5. Para abrir el registro, crea una página con `[wpaff_affiliate_go_registration_form]` y
+   selecciónala en Ajustes. Hacen falta las claves de reCAPTCHA v3.
 
 == Changelog ==
 
