@@ -107,8 +107,18 @@ class Menu
             WPAFF_VERSION
         );
 
+        if (strpos($hook, 'programs') !== false) {
+            wp_enqueue_script(
+                'wp-affiliate-program',
+                WPAFF_PLUGIN_URL . 'resources/admin/js/program.js',
+                ['jquery', 'wc-enhanced-select'],
+                WPAFF_VERSION,
+                true
+            );
+        }
+
         // Selectores multiples con etiquetas: se usa el selectWoo de WooCommerce.
-        if (strpos($hook, 'settings') !== false && wp_script_is('wc-enhanced-select', 'registered')) {
+        if ((strpos($hook, 'settings') !== false || strpos($hook, 'programs') !== false) && wp_script_is('wc-enhanced-select', 'registered')) {
             wp_enqueue_script('wc-enhanced-select');
             wp_enqueue_style('woocommerce_admin_styles');
         }
@@ -184,7 +194,7 @@ class Menu
                     'coupons'     => Data::affiliateCoupons($id),
                     'commissions' => $commissions,
                     'balance'     => Helper::getAffiliateBalance($id),
-                    'programs'    => $affiliate->status === 'approved' ? [] : Program::query()->select('*')->orderBy('title', 'ASC')->get(),
+                    'programs'    => Program::query()->select('*')->orderBy('title', 'ASC')->get(),
                     'programId'   => (int)($affiliate->program_id ?: Settings::get('affiliate_settings.general.default_program_id')),
                 ]);
             }
@@ -408,27 +418,56 @@ class Menu
 
     public static function renderPrograms()
     {
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        if (isset($_GET['action']) && $_GET['action'] === 'edit') {
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-            $program = Program::query()->find(isset($_GET['id']) ? (int)$_GET['id'] : 0);
+        $action = Helper::getParam('action');
 
-            if ($program) {
-                self::open(sprintf(__('Programa: %s', 'wp-affiliate'), $program->title));
-                self::view('program-edit', ['program' => $program]);
-                self::close();
+        if ($action === 'create' || $action === 'edit') {
+            $program = $action === 'edit' ? Program::query()->find((int)Helper::getParam('id', 0)) : null;
+
+            if ($program || $action === 'create') {
+                self::renderProgramForm($program);
 
                 return;
             }
         }
 
-        self::open(__('Programas', 'wp-affiliate'));
+        $actions = sprintf(
+            '<a href="%s" class="page-title-action">%s</a>',
+            esc_url(Helper::url('programs', ['action' => 'create'])),
+            esc_html__('Añadir programa', 'wp-affiliate')
+        );
+
+        self::open(__('Programas', 'wp-affiliate'), $actions);
 
         self::view('programs', [
             'programs' => Data::listPrograms(),
         ]);
 
         self::close();
+    }
+
+    private static function renderProgramForm($program)
+    {
+        self::open($program ? sprintf(__('Programa: %s', 'wp-affiliate'), $program->title) : __('Añadir programa', 'wp-affiliate'));
+
+        // Tras un error se vuelve al formulario con lo que se habia escrito.
+        $programId = $program ? (int)$program->id : 0;
+        $key = self::programFormKey($programId);
+        $values = get_transient($key);
+        delete_transient($key);
+
+        self::view('program-edit', [
+            'programId'      => $programId,
+            'values'         => is_array($values) ? $values : Programs::values($program),
+            'affiliates'     => Helper::getAllAffiliates(),
+            'affiliateCount' => $program ? Programs::affiliatesWithCoupon($programId) : 0,
+        ]);
+
+        self::close();
+    }
+
+    private static function programFormKey($programId)
+    {
+        return 'wpaff_program_form_' . get_current_user_id() . '_' . (int)$programId;
     }
 
     public static function renderSettings()
@@ -462,12 +501,13 @@ class Menu
         $handlers = [
             'create_affiliate'     => 'handleCreateAffiliate',
             'review_affiliate'     => 'handleReviewAffiliate',
+            'change_program'       => 'handleChangeProgram',
             'record_manual_payout' => 'handleRecordPayout',
             'create_commission'    => 'handleCreateCommission',
             'update_commission'    => 'handleUpdateCommission',
             'bulk_commissions'     => 'handleBulkCommissions',
             'delete_program'       => 'handleDeleteProgram',
-            'update_program'       => 'handleUpdateProgram',
+            'save_program'         => 'handleSaveProgram',
             'save_settings'        => 'handleSaveSettings',
             'run_migration'        => 'handleRunMigration',
         ];
@@ -560,6 +600,19 @@ class Menu
         self::redirect('affiliates', ['id' => $id]);
     }
 
+    private static function handleChangeProgram()
+    {
+        Helper::checkNonce('wpaff_change_program');
+
+        $id = (int)self::post('affiliate_id', 0);
+
+        [$ok, $msg] = Affiliates::changeProgram($id, (int)self::post('program_id', 0));
+
+        Helper::notice($msg, $ok ? 'success' : 'error');
+
+        self::redirect('affiliates', ['id' => $id]);
+    }
+
     private static function handleRecordPayout()
     {
         Helper::checkNonce('wpaff_payout');
@@ -645,37 +698,25 @@ class Menu
         self::redirectBack('commissions');
     }
 
-    private static function handleUpdateProgram()
+    private static function handleSaveProgram()
     {
-        Helper::checkNonce('wpaff_update_program');
+        Helper::checkNonce('wpaff_save_program');
 
         $programId = (int)self::post('program_id', 0);
-        $program = Program::query()->find($programId);
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce comprobado arriba; se sanea en valuesFromPost
+        $values = Programs::valuesFromPost($_POST);
 
-        if (!$program) {
-            Helper::notice(__('No se ha encontrado el programa.', 'wp-affiliate'), 'error');
-            self::redirect('programs');
+        [$ok, $id, $msg] = Programs::save($programId, $values);
+
+        Helper::notice($msg, $ok ? 'success' : 'error');
+
+        if (!$ok) {
+            set_transient(self::programFormKey($programId), $values, 5 * MINUTE_IN_SECONDS);
+
+            self::redirect('programs', $programId ? ['action' => 'edit', 'id' => $programId] : ['action' => 'create']);
         }
 
-        $title = trim(sanitize_text_field(self::post('title', '')));
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce comprobado arriba
-        $description = isset($_POST['description']) ? trim(sanitize_textarea_field(wp_unslash($_POST['description']))) : '';
-
-        if ($title === '') {
-            Helper::notice(__('El programa necesita un nombre.', 'wp-affiliate'), 'error');
-            self::redirect('programs', ['action' => 'edit', 'id' => $programId]);
-        }
-
-        Program::query()->update([
-            'title'       => $title,
-            'description' => $description,
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce comprobado arriba
-            'auto_approve' => empty($_POST['auto_approve']) ? 0 : 1,
-            'updated_at'  => Functions::currentUTCTime(),
-        ], ['id' => $programId]);
-
-        Helper::notice(__('Programa guardado.', 'wp-affiliate'), 'success');
-        self::redirect('programs');
+        self::redirect('programs', ['action' => 'edit', 'id' => $id]);
     }
 
     private static function handleDeleteProgram()

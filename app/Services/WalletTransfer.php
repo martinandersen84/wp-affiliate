@@ -134,7 +134,7 @@ class WalletTransfer
         $payoutId = 0;
         $txId = 0;
 
-        // Transaccion real (Database::beginTransaction no hace nada).
+        // Transaccion propia: el saldo se recalcula dentro de ella.
         $wpdb->query('START TRANSACTION');
 
         // Saldo calculado dentro del bloqueo y de la transaccion.

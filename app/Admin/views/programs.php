@@ -8,13 +8,7 @@ defined('ABSPATH') or exit;
 
 use WPAffiliate\App\Admin\Data;
 use WPAffiliate\App\Admin\Helper;
-
-$rateTypes = [
-    'fixed'                => __('Importe fijo', 'wp-affiliate'),
-    'percentage_per_sale'  => __('Porcentaje por venta', 'wp-affiliate'),
-    'tier_based'           => __('Por tramos', 'wp-affiliate'),
-    'rule_based'           => __('Por reglas', 'wp-affiliate'),
-];
+use WPAffiliate\App\Admin\Programs;
 ?>
 
 <table class="wp-list-table widefat fixed striped">
@@ -22,7 +16,8 @@ $rateTypes = [
         <tr>
             <th class="wpaff-col-id"><?php esc_html_e('ID', 'wp-affiliate'); ?></th>
             <th><?php esc_html_e('Programa', 'wp-affiliate'); ?></th>
-            <th><?php esc_html_e('Tipo de comisión', 'wp-affiliate'); ?></th>
+            <th><?php esc_html_e('Comisión', 'wp-affiliate'); ?></th>
+            <th><?php esc_html_e('Descuento', 'wp-affiliate'); ?></th>
             <th><?php esc_html_e('Estado', 'wp-affiliate'); ?></th>
             <th class="wpaff-num"><?php esc_html_e('Afiliados', 'wp-affiliate'); ?></th>
             <th><?php esc_html_e('Vigencia', 'wp-affiliate'); ?></th>
@@ -32,7 +27,7 @@ $rateTypes = [
     <tbody>
         <?php if (empty($programs)) : ?>
             <tr>
-                <td colspan="7"><?php esc_html_e('No hay programas creados.', 'wp-affiliate'); ?></td>
+                <td colspan="8"><?php esc_html_e('No hay programas creados.', 'wp-affiliate'); ?></td>
             </tr>
         <?php else : ?>
             <?php foreach ($programs as $program) : ?>
@@ -48,7 +43,8 @@ $rateTypes = [
                             <div class="wpaff-muted"><?php echo esc_html(wp_trim_words($program->description, 18)); ?></div>
                         <?php endif; ?>
                     </td>
-                    <td><?php echo esc_html($rateTypes[$program->rate_type] ?? ($program->rate_type ?: '—')); ?></td>
+                    <td><?php echo esc_html(Programs::commissionLabel($program)); ?></td>
+                    <td><?php echo esc_html(Programs::discountLabel($program)); ?></td>
                     <td><?php echo wp_kses_post(Helper::statusBadge($program->status)); ?></td>
                     <td class="wpaff-num"><?php echo esc_html(number_format_i18n($program->affiliates_count)); ?></td>
                     <td>
@@ -95,5 +91,5 @@ $rateTypes = [
 </table>
 
 <p class="description">
-    <?php esc_html_e('El borrado definitivo solo está disponible para programas sin afiliados, comisiones ni pedidos asociados. Los programas en uso se pueden archivar, pero no eliminar, para no romper el histórico.', 'wp-affiliate'); ?>
+    <?php esc_html_e('El borrado definitivo solo está disponible para programas sin afiliados, comisiones ni pedidos asociados. Un programa en uso se puede desactivar al editarlo, pero no eliminar, para no romper el histórico.', 'wp-affiliate'); ?>
 </p>

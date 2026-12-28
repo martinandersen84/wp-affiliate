@@ -5,7 +5,7 @@
  * @var array  $coupons
  * @var array  $commissions
  * @var float  $balance
- * @var array  $programs   Solo si no esta aprobado.
+ * @var array  $programs
  * @var int    $programId  Programa propuesto al aprobar.
  */
 
@@ -79,7 +79,24 @@ $name = trim($affiliate->first_name . ' ' . $affiliate->last_name) ?: $affiliate
                 </tr>
                 <tr>
                     <th><?php esc_html_e('Programa', 'wp-affiliate'); ?></th>
-                    <td><?php echo esc_html($affiliate->program_name ?: '—'); ?></td>
+                    <td>
+                        <?php if ($affiliate->status === 'approved') : ?>
+                            <form method="post" class="wpaff-review wpaff-review--inline">
+                                <?php wp_nonce_field('wpaff_change_program'); ?>
+                                <input type="hidden" name="wpaff_action" value="change_program">
+                                <input type="hidden" name="affiliate_id" value="<?php echo esc_attr($affiliate->id); ?>">
+                                <select name="program_id" aria-label="<?php esc_attr_e('Programa', 'wp-affiliate'); ?>">
+                                    <?php foreach ($programs as $program) : ?>
+                                        <option value="<?php echo esc_attr($program->id); ?>" <?php selected((int)$affiliate->program_id, (int)$program->id); ?>><?php echo esc_html($program->title); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button type="submit" class="button"><?php esc_html_e('Cambiar', 'wp-affiliate'); ?></button>
+                            </form>
+                            <p class="description"><?php esc_html_e('Conserva su código. Su cupón pasa a tener el descuento del programa nuevo.', 'wp-affiliate'); ?></p>
+                        <?php else : ?>
+                            <?php echo esc_html($affiliate->program_name ?: '—'); ?>
+                        <?php endif; ?>
+                    </td>
                 </tr>
                 <tr>
                     <th><?php esc_html_e('Email de pago', 'wp-affiliate'); ?></th>

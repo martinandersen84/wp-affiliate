@@ -350,6 +350,51 @@
     margin: 0 0 16px;
 }
 
+.wpaff-review--inline {
+    margin: 0;
+}
+
+/* Programas: reglas y listas de productos */
+.wpaff-rule {
+    display: grid;
+    gap: 12px;
+    max-width: 760px;
+    margin: 12px 0;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid var(--wpaff-line);
+    border-radius: var(--wpaff-radius);
+}
+
+.wpaff-rule__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+
+.wpaff-rule__title input {
+    width: 220px;
+}
+
+.wpaff-rule__remove {
+    margin-left: auto;
+}
+
+.wpaff-rule__list {
+    flex: 1 1 320px;
+}
+
+.wpaff-wrap .wpaff-list-select,
+.wpaff-wrap .wpaff-list-select + .select2-container {
+    width: 100% !important;
+    max-width: 520px;
+}
+
+.wpaff-wrap [hidden] {
+    display: none !important;
+}
+
 /* Selectores de estados (selectWoo de WooCommerce) */
 .wpaff-wrap .wpaff-status-select,
 .wpaff-wrap .wpaff-status-select + .select2-container {

@@ -13,6 +13,7 @@ use WPAffiliate\App\Services\ReferralCodes;
 use WPAffiliate\App\Services\Settings;
 use WPAffiliate\Core\Models\Affiliate;
 use WPAffiliate\Core\Models\CommissionTier;
+use WPAffiliate\Core\Models\CustomerDiscount;
 use WPAffiliate\Core\Models\Member;
 use WPAffiliate\Core\Models\Program;
 
@@ -102,6 +103,8 @@ class Affiliates
                 'referral_code'    => $code,
                 'phone_number'     => $phone,
                 'shipping_address' => $country ? wp_json_encode(['country' => $country]) : null,
+                // Explicita: el valor por defecto usa la hora de la base de datos, no UTC.
+                'date_registered'  => $now,
                 'created_at'       => $now,
                 'updated_at'       => $now,
             ]);
@@ -204,6 +207,59 @@ class Affiliates
         }
 
         return [true, implode(' ', $message)];
+    }
+
+    /**
+     * Pasa un afiliado aprobado a otro programa. Conserva su codigo; su cupon
+     * toma el descuento del programa nuevo.
+     *
+     * @return array{0: bool, 1: string}
+     */
+    public static function changeProgram($affiliateId, $programId)
+    {
+        $affiliate = Affiliate::query()->find((int)$affiliateId);
+
+        if (!$affiliate || $affiliate->status !== 'approved') {
+            return [false, __('Afiliado no encontrado', 'wp-affiliate')];
+        }
+
+        $program = Program::query()->find((int)$programId);
+
+        if (!$program) {
+            return [false, __('Elige un programa.', 'wp-affiliate')];
+        }
+
+        if ((int)$affiliate->program_id === (int)$program->id) {
+            return [false, __('El afiliado ya está en ese programa.', 'wp-affiliate')];
+        }
+
+        Database::beginTransaction();
+
+        try {
+            Affiliate::query()->update([
+                'program_id' => (int)$program->id,
+                'updated_at' => Functions::currentUTCTime(),
+            ], ['id' => (int)$affiliate->id]);
+
+            if (ReferralCodes::primaryCoupon($affiliate->id)) {
+                $discount = CustomerDiscount::query()->where('program_id = %d', [(int)$program->id])->first();
+
+                if (!$discount || Affiliate::updateCoupon($affiliate, $program, $discount) === false) {
+                    throw new \Exception('No se ha podido actualizar el cupon');
+                }
+            } else {
+                Affiliate::createCoupon($affiliate, $program);
+            }
+
+            Database::commit();
+        } catch (\Throwable $exception) {
+            Database::rollBack();
+            PluginHelper::logError('Error al cambiar de programa', [__CLASS__, __FUNCTION__], $exception);
+
+            return [false, __('No se ha podido cambiar el programa. No se ha cambiado nada; el detalle está en el registro de errores.', 'wp-affiliate')];
+        }
+
+        return [true, sprintf(__('Ahora está en «%s» y su cupón tiene el descuento de ese programa.', 'wp-affiliate'), $program->title)];
     }
 
     /**

@@ -21,10 +21,17 @@ Programa de afiliados para WooCommerce: seguimiento por enlace y cupón, comisio
 ### Ventas y comisiones
 
 - La venta se atribuye por el **cupón** del afiliado, siempre que se use, o por su **enlace** (cookie), solo en la primera compra del cliente con ese afiliado.
-- Las comisiones se calculan al llegar el pedido a un estado válido, con o sin envío e impuestos. Pueden ser fijas, por porcentaje, por tramos o por reglas.
+- Las comisiones se calculan al llegar el pedido a un estado válido, con o sin envío e impuestos. Pueden ser fijas, por porcentaje o por reglas.
 - Aprobación manual, en lote o automática, con días de espera para cubrir las devoluciones. Si el pedido se cancela o se reembolsa, la comisión se anula.
 - No hay comisión por las compras del propio afiliado.
 - **Código exclusivo** (opcional): no se combina con otros cupones, ni con el descuento por productos registrados, ni con Discount Rules.
+
+### Programas
+
+- Cada programa reúne la **comisión del afiliado**, el **descuento del comprador** y el texto que ve el afiliado.
+- Con reglas, la comisión puede depender de los productos, las categorías o los afiliados. Si un producto cumple varias, se suman.
+- Al cambiar el descuento se actualizan los cupones de sus afiliados. Las comisiones ya generadas no se recalculan.
+- Un afiliado se puede pasar a otro programa sin perder su código.
 
 ### Pagos
 
@@ -55,7 +62,9 @@ Haz una copia de seguridad, desactiva el plugin antiguo y ejecuta **WP Affiliate
 
 ## Limitaciones
 
-- Los programas se pueden editar (nombre, texto y aprobación automática) y borrar, pero **el escritorio no permite crear programas nuevos ni cambiar su comisión o su descuento**.
+- La comisión **por tramos** solo se conserva en los programas que ya la tenían: no se puede crear ni editar.
+- El descuento y el gasto mínimo son números enteros.
+- Un programa inactivo o fuera de sus fechas no genera comisiones, pero sus códigos siguen dando descuento.
 
 ## Personalización
 

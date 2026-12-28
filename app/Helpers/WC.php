@@ -62,7 +62,8 @@ class WC
         }
 
         foreach ($couponData['meta_data'] as $key => $value) {
-            $coupon->add_meta_data($key, $value);
+            // update: al actualizar un cupon, add_meta_data duplicaria cada valor.
+            $coupon->update_meta_data($key, $value);
         }
 
         // Save the coupon

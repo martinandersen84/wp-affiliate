@@ -387,19 +387,59 @@ class Database
         return $results;
     }
 
+    /**
+     * Transacciones reales. En el plugin original estos tres metodos estaban
+     * vacios: si algo fallaba a medias, lo anterior se quedaba guardado.
+     *
+     * Con llamadas anidadas solo cuenta la de fuera: en MySQL, un segundo
+     * START TRANSACTION confirma el primero.
+     */
+    private static $transactionDepth = 0;
+
     public static function beginTransaction()
     {
-        //remove this function
+        global $wpdb;
+
+        if (self::$transactionDepth === 0) {
+            $wpdb->query('START TRANSACTION');
+        }
+
+        self::$transactionDepth++;
     }
 
     public static function commit()
     {
-        //remove this function
+        global $wpdb;
+
+        if (self::$transactionDepth === 0) {
+            return;
+        }
+
+        self::$transactionDepth--;
+
+        if (self::$transactionDepth === 0) {
+            $wpdb->query('COMMIT');
+        }
     }
 
+    /**
+     * Deshace todo, tambien lo de las llamadas de fuera.
+     */
     public static function rollBack()
     {
-        //remove this function
+        global $wpdb;
+
+        if (self::$transactionDepth === 0) {
+            return;
+        }
+
+        self::$transactionDepth = 0;
+        $wpdb->query('ROLLBACK');
+
+        // Un cupon creado y deshecho no debe seguir en la cache.
+        if (class_exists('WC_Cache_Helper')) {
+            \WC_Cache_Helper::invalidate_cache_group('coupons');
+        }
     }
 
     public function prepareQuery($query, $bindings = [])

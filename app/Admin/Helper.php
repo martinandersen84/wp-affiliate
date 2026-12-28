@@ -103,6 +103,67 @@ class Helper
     }
 
     /**
+     * Buscador de productos y variaciones de WooCommerce (varios).
+     */
+    public static function productSelect($name, array $ids, $id = '')
+    {
+        printf(
+            '<select name="%s" %s class="wc-product-search wpaff-list-select" multiple data-placeholder="%s" data-action="woocommerce_json_search_products_and_variations" aria-label="%s">',
+            esc_attr($name),
+            $id ? 'id="' . esc_attr($id) . '"' : '',
+            esc_attr__('Busca un producto…', 'wp-affiliate'),
+            esc_attr__('Productos', 'wp-affiliate')
+        );
+
+        foreach ($ids as $productId) {
+            $product = wc_get_product($productId);
+
+            // Uno borrado se sigue mostrando: si no, se quitaria al guardar sin avisar.
+            printf(
+                '<option value="%d" selected>%s</option>',
+                (int)$productId,
+                esc_html($product ? wp_strip_all_tags($product->get_formatted_name()) : sprintf(__('Producto #%d (no existe)', 'wp-affiliate'), $productId))
+            );
+        }
+
+        echo '</select>';
+    }
+
+    /**
+     * Selector de categorias de producto (varias).
+     */
+    public static function categorySelect($name, array $ids, $id = '')
+    {
+        static $terms = null;
+
+        if ($terms === null) {
+            $terms = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => false, 'orderby' => 'name', 'fields' => 'id=>name']);
+            $terms = is_array($terms) ? $terms : [];
+        }
+
+        printf(
+            '<select name="%s" %s class="wc-enhanced-select wpaff-list-select" multiple data-placeholder="%s" aria-label="%s">',
+            esc_attr($name),
+            $id ? 'id="' . esc_attr($id) . '"' : '',
+            esc_attr__('Elige categorías…', 'wp-affiliate'),
+            esc_attr__('Categorías', 'wp-affiliate')
+        );
+
+        $missing = array_diff($ids, array_keys($terms));
+
+        foreach ($terms + array_fill_keys($missing, '') as $termId => $label) {
+            printf(
+                '<option value="%d" %s>%s</option>',
+                (int)$termId,
+                selected(in_array((int)$termId, $ids, true), true, false),
+                esc_html($label !== '' ? $label : sprintf(__('Categoría #%d (no existe)', 'wp-affiliate'), $termId))
+            );
+        }
+
+        echo '</select>';
+    }
+
+    /**
      * URL de una pagina del plugin.
      */
     public static function url($page = '', $args = [])

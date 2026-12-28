@@ -77,6 +77,7 @@ class RegisterController
             $affiliateData['shipping_address'] = wp_json_encode(['country' => $request->get('country')]);
             $affiliateData['social_links'] = Affiliate::setSocialLinks($socialLinks);
 
+            $affiliateData['date_registered'] = Functions::currentUTCTime();
             $affiliateData['created_at'] = Functions::currentUTCTime();
             $affiliateData['updated_at'] = Functions::currentUTCTime();
 

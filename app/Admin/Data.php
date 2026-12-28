@@ -10,12 +10,15 @@ use WPAffiliate\Core\Models\Affiliate;
 use WPAffiliate\Core\Models\AffiliateCoupon;
 use WPAffiliate\Core\Models\CommissionEarning;
 use WPAffiliate\Core\Models\CommissionTier;
+use WPAffiliate\Core\Models\CustomerDiscount;
 use WPAffiliate\Core\Models\Member;
 use WPAffiliate\Core\Models\Order;
 use WPAffiliate\Core\Models\Payout;
 use WPAffiliate\Core\Models\Program;
 use WPAffiliate\Core\Models\Transaction;
 use WPAffiliate\Core\Models\Visit;
+use WPAffiliate\Pro\Models\Rules;
+use WPAffiliate\Pro\Models\RulesMeta;
 
 /**
  * Consultas de lectura para las pantallas del panel.
@@ -380,7 +383,7 @@ class Data
 
     /**
      * Borrado definitivo de un programa. El modelo solo hace soft delete,
-     * asi que aqui se ejecuta el DELETE real junto con su tier de comision.
+     * asi que aqui se ejecuta el DELETE real junto con su comision, reglas y descuento.
      */
     public static function deleteProgramPermanently($programId)
     {
@@ -412,6 +415,9 @@ class Data
             $programTable = Program::getTableName();
 
             $wpdb->query($wpdb->prepare("DELETE FROM {$tierTable} WHERE program_id = %d", $programId));
+            $wpdb->query($wpdb->prepare('DELETE FROM ' . CustomerDiscount::getTableName() . ' WHERE program_id = %d', $programId));
+            $wpdb->query($wpdb->prepare('DELETE FROM ' . RulesMeta::getTableName() . ' WHERE rule_id IN (SELECT id FROM ' . Rules::getTableName() . ' WHERE program_id = %d)', $programId));
+            $wpdb->query($wpdb->prepare('DELETE FROM ' . Rules::getTableName() . ' WHERE program_id = %d', $programId));
             $wpdb->query($wpdb->prepare("DELETE FROM {$programTable} WHERE id = %d", $programId));
 
             Database::commit();

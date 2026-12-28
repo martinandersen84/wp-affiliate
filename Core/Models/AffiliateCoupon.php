@@ -69,7 +69,7 @@ class AffiliateCoupon extends Model
             'usage_limit_to_x_items' => $coupon->get_limit_usage_to_x_items(),
             'free_shipping' => $coupon->get_free_shipping(),
             'product_categories' => Functions::arrayToJson($coupon->get_product_categories()),
-            'excluded_product_categories' => Functions::arrayToJson($coupon->get_excluded_product_ids()),
+            'excluded_product_categories' => Functions::arrayToJson($coupon->get_excluded_product_categories()),
             'excluded_sale_items' => $coupon->get_exclude_sale_items(),
             'minimum_amount' => $coupon->get_minimum_amount(),
             'maximum_amount' => $coupon->get_maximum_amount(),

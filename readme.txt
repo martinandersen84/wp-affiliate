@@ -4,7 +4,7 @@ Tags: woocommerce, affiliate, comisiones, cupones, marketing
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.3
-Stable tag: 0.6.0
+Stable tag: 0.7.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -17,7 +17,7 @@ WP Affiliate gestiona un programa de afiliados sobre WooCommerce:
 * **Afiliados.** Registro público con un formulario corto o alta manual desde el escritorio. Cada programa decide si los registros se aprueban solos o a mano.
 * **Seguimiento por enlace y por cupón.** Cada afiliado tiene un código, que es a la vez su enlace y su cupón. El cupón cuenta siempre; el enlace, solo en la primera compra del cliente con ese afiliado.
 * **Comisiones.** Se calculan automáticamente al pasar el pedido a un estado válido, con base configurable (con o sin envío e impuestos). Aprobación manual o automática, con días de espera para cubrir el plazo de devolución.
-* **Programas.** Comisión fija, por porcentaje, por tramos o por reglas. El escritorio permite editar el nombre, el texto y la aprobación automática, y borrarlos; no crear programas nuevos ni cambiar su comisión.
+* **Programas.** Comisión fija, por porcentaje, por tramos o por reglas. Se crean y editan desde el escritorio, con su descuento para el comprador, productos excluidos y fechas de vigencia.
 * **Pagos.** Registro de pagos manuales con ajuste del saldo y aviso al afiliado. El afiliado puede solicitar el pago por PayPal o pasar su saldo a WP Simple Wallet.
 * **Código exclusivo.** Opcional: el código de afiliado no se combina con otros cupones ni descuentos.
 * **Panel del afiliado** en la página «Mi cuenta» de WooCommerce, con saldo, actividad, pagos y cambio de código.
@@ -49,6 +49,22 @@ mantenimiento desde 2025. Respecto al original:
    selecciónala en Ajustes. Hacen falta las claves de reCAPTCHA v3.
 
 == Changelog ==
+
+= 0.7.0 =
+* Programas: se pueden crear y editar por completo desde el escritorio. Comisión en
+  porcentaje, fija, por reglas (según productos, categorías o afiliados) o sin comisión;
+  descuento del comprador con sus productos y categorías; estado y fechas de vigencia.
+* Al cambiar el descuento de un programa se actualizan los cupones de sus afiliados. Si no
+  cambia, no se tocan. Las comisiones ya generadas no se recalculan.
+* Al pasar un programa de reglas a otro tipo de comisión, sus reglas se desactivan para que
+  no se sumen a la comisión nueva.
+* Un afiliado se puede cambiar de programa desde su ficha, conservando su código.
+* El listado de programas muestra la comisión y el descuento de cada uno.
+* Las operaciones de base de datos del panel (altas, programas, comisiones y pagos) usan
+  transacciones reales: si algo falla a medias, no queda nada guardado. En el plugin
+  original las funciones estaban vacías.
+* La fecha de alta de los afiliados nuevos se guarda en UTC: podía salir con una hora de
+  más.
 
 = 0.6.0 =
 * Alta manual de afiliados: botón «Añadir afiliado» en WP Affiliate > Afiliados. Nombre,
