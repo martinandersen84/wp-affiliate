@@ -10,16 +10,17 @@ use WPAffiliate\App\Helpers\WordpressHelper;
 use WPAffiliate\App\Services\AffiliateUser;
 use WPAffiliate\App\Services\Database;
 use WPAffiliate\App\Services\ReferralCodes;
+use WPAffiliate\App\Services\Settings;
 use WPAffiliate\Core\Models\Affiliate;
 use WPAffiliate\Core\Models\CommissionTier;
 use WPAffiliate\Core\Models\Member;
 use WPAffiliate\Core\Models\Program;
 
 /**
- * Alta manual de afiliados desde el panel de administracion.
+ * Alta manual y aprobacion de afiliados desde el panel de administracion.
  *
- * A diferencia del registro publico, el afiliado nace aprobado: con su
- * programa, su codigo y su cupon.
+ * El afiliado dado de alta a mano nace aprobado. Un afiliado aprobado tiene
+ * siempre programa, codigo y cupon.
  */
 class Affiliates
 {
@@ -134,6 +135,114 @@ class Affiliates
         }
 
         return [true, (int)$affiliate->id, implode(' ', array_filter($message))];
+    }
+
+    /**
+     * Aprueba una solicitud pendiente o rechazada.
+     *
+     * @return array{0: bool, 1: string}
+     */
+    public static function approve($affiliateId, $programId)
+    {
+        $affiliate = Affiliate::query()->find((int)$affiliateId);
+        $member = $affiliate ? Member::query()->find((int)$affiliate->member_id) : null;
+
+        if (!$affiliate || !$member) {
+            return [false, __('Afiliado no encontrado', 'wp-affiliate')];
+        }
+
+        if ($affiliate->status === 'approved') {
+            return [false, __('Ese afiliado ya estaba aprobado.', 'wp-affiliate')];
+        }
+
+        $program = Program::query()->find((int)$programId);
+
+        if (!$program) {
+            return [false, __('Elige un programa.', 'wp-affiliate')];
+        }
+
+        // Un rechazado puede conservar su codigo; se respeta si sigue libre.
+        $code = ReferralCodes::normalize($affiliate->referral_code);
+
+        if ($code === '' || ReferralCodes::validate($code, $affiliate->id) !== true) {
+            $code = strtolower(WordpressHelper::generateRandomString(12));
+        }
+
+        Database::beginTransaction();
+
+        try {
+            Affiliate::query()->update([
+                'status'        => 'approved',
+                'program_id'    => (int)$program->id,
+                'referral_code' => $code,
+                'updated_at'    => Functions::currentUTCTime(),
+            ], ['id' => (int)$affiliate->id]);
+
+            $affiliate = Affiliate::query()->findOrFail((int)$affiliate->id);
+
+            if (!ReferralCodes::primaryCoupon($affiliate->id)) {
+                Affiliate::createCoupon($affiliate, $program);
+            }
+
+            if (!ReferralCodes::primaryCoupon($affiliate->id)) {
+                throw new \Exception('No se ha podido crear el cupon');
+            }
+
+            Database::commit();
+        } catch (\Throwable $exception) {
+            Database::rollBack();
+            PluginHelper::logError('Error al aprobar un afiliado', [__CLASS__, __FUNCTION__], $exception);
+
+            return [false, __('No se ha podido aprobar el afiliado. No se ha cambiado nada; el detalle está en el registro de errores.', 'wp-affiliate')];
+        }
+
+        $message = [sprintf(__('Afiliado aprobado con el código %s.', 'wp-affiliate'), $code)];
+
+        if (Settings::get('email_settings.affiliate_emails.affiliate_approved')) {
+            self::sendApprovedEmail($affiliate, $member->first_name, $member->last_name, $member->email);
+            $message[] = __('Se le ha avisado por email.', 'wp-affiliate');
+        }
+
+        return [true, implode(' ', $message)];
+    }
+
+    /**
+     * Rechaza una solicitud pendiente.
+     *
+     * @return array{0: bool, 1: string}
+     */
+    public static function reject($affiliateId)
+    {
+        $affiliate = Affiliate::query()->find((int)$affiliateId);
+        $member = $affiliate ? Member::query()->find((int)$affiliate->member_id) : null;
+
+        if (!$affiliate || !$member) {
+            return [false, __('Afiliado no encontrado', 'wp-affiliate')];
+        }
+
+        if ($affiliate->status !== 'pending') {
+            return [false, __('Solo se pueden rechazar solicitudes pendientes.', 'wp-affiliate')];
+        }
+
+        Affiliate::query()->update([
+            'status'     => 'rejected',
+            'updated_at' => Functions::currentUTCTime(),
+        ], ['id' => (int)$affiliate->id]);
+
+        $message = [__('Solicitud rechazada.', 'wp-affiliate')];
+
+        if (Settings::get('email_settings.affiliate_emails.affiliate_rejected')) {
+            do_action('wpaff_send_affiliate_rejected_email', [
+                'first_name'    => $member->first_name,
+                'last_name'     => $member->last_name,
+                'email'         => $member->email,
+                'referral_code' => (string)$affiliate->referral_code,
+                'referral_link' => $affiliate->referral_code ? Affiliate::getReferralCodeURL($affiliate) : '',
+            ]);
+            $message[] = __('Se le ha avisado por email.', 'wp-affiliate');
+        }
+
+        return [true, implode(' ', $message)];
     }
 
     /**

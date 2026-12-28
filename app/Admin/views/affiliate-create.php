@@ -91,7 +91,7 @@ use WPAffiliate\App\Services\ReferralCodes;
                 <br>
                 <label class="wpaff-checkbox-block">
                     <input type="checkbox" name="send_email" value="1" <?php checked($values['send_email']); ?>>
-                    <?php esc_html_e('Enviarle el email de afiliado aprobado, con acceso a su panel', 'wp-affiliate'); ?>
+                    <?php esc_html_e('Enviarle el email de afiliado aprobado, con su código, su enlace y el acceso a su panel', 'wp-affiliate'); ?>
                 </label>
             </td>
         </tr>

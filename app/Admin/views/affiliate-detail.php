@@ -5,6 +5,8 @@
  * @var array  $coupons
  * @var array  $commissions
  * @var float  $balance
+ * @var array  $programs   Solo si no esta aprobado.
+ * @var int    $programId  Programa propuesto al aprobar.
  */
 
 defined('ABSPATH') or exit;
@@ -29,6 +31,26 @@ $name = trim($affiliate->first_name . ' ' . $affiliate->last_name) ?: $affiliate
     <div class="wpaff-column">
         <h2><?php echo esc_html($name); ?></h2>
 
+        <?php if ($affiliate->status !== 'approved') : ?>
+            <form method="post" class="wpaff-review">
+                <?php wp_nonce_field('wpaff_affiliate_review'); ?>
+                <input type="hidden" name="wpaff_action" value="review_affiliate">
+                <input type="hidden" name="affiliate_id" value="<?php echo esc_attr($affiliate->id); ?>">
+
+                <label for="review_program"><?php esc_html_e('Programa', 'wp-affiliate'); ?></label>
+                <select name="program_id" id="review_program">
+                    <?php foreach ($programs as $program) : ?>
+                        <option value="<?php echo esc_attr($program->id); ?>" <?php selected($programId, (int)$program->id); ?>><?php echo esc_html($program->title); ?></option>
+                    <?php endforeach; ?>
+                </select>
+
+                <button type="submit" name="decision" value="approve" class="button button-primary"><?php esc_html_e('Aprobar', 'wp-affiliate'); ?></button>
+                <?php if ($affiliate->status === 'pending') : ?>
+                    <button type="submit" name="decision" value="reject" class="button"><?php esc_html_e('Rechazar', 'wp-affiliate'); ?></button>
+                <?php endif; ?>
+            </form>
+        <?php endif; ?>
+
         <table class="widefat striped">
             <tbody>
                 <tr>
@@ -46,7 +68,7 @@ $name = trim($affiliate->first_name . ' ' . $affiliate->last_name) ?: $affiliate
                 <tr>
                     <th><?php esc_html_e('Enlace de referido', 'wp-affiliate'); ?></th>
                     <td>
-                        <?php $link = Affiliate::getReferralCodeURL($affiliate); ?>
+                        <?php $link = $affiliate->referral_code ? Affiliate::getReferralCodeURL($affiliate) : ''; ?>
                         <?php if ($link) : ?>
                             <input type="text" class="large-text code" readonly value="<?php echo esc_attr($link); ?>"
                                    onfocus="this.select();">

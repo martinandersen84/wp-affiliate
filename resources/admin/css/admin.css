@@ -341,6 +341,15 @@
     color: #c3c4c7;
 }
 
+/* Aprobar o rechazar una solicitud */
+.wpaff-review {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+
 /* Selectores de estados (selectWoo de WooCommerce) */
 .wpaff-wrap .wpaff-status-select,
 .wpaff-wrap .wpaff-status-select + .select2-container {

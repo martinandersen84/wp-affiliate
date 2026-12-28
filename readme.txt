@@ -51,6 +51,10 @@ mantenimiento desde 2025. Respecto al original:
   email y programa; el código es opcional (si se deja vacío se genera uno). El afiliado
   queda aprobado con su cupón. Puede crear también su cuenta en la tienda y enviarle el
   email de afiliado aprobado. Si ya tiene cuenta con ese email, queda vinculada.
+* Solicitudes pendientes: se aprueban o rechazan desde la ficha del afiliado. En cada
+  programa se puede activar o desactivar la aprobación automática de registros.
+* Email de afiliado aprobado: incluye el código, el enlace, el texto del programa (qué
+  ofrece el código) y el acceso al panel.
 * Formulario de registro más corto: fuera dirección, ciudad, código postal y provincia;
   solo se pide el país. Las redes sociales pasan de siete campos a uno, con «Añadir».
 * Formulario de registro en español, con los errores junto a cada campo en lugar de

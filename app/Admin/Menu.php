@@ -184,6 +184,8 @@ class Menu
                     'coupons'     => Data::affiliateCoupons($id),
                     'commissions' => $commissions,
                     'balance'     => Helper::getAffiliateBalance($id),
+                    'programs'    => $affiliate->status === 'approved' ? [] : Program::query()->select('*')->orderBy('title', 'ASC')->get(),
+                    'programId'   => (int)($affiliate->program_id ?: Settings::get('affiliate_settings.general.default_program_id')),
                 ]);
             }
 
@@ -459,6 +461,7 @@ class Menu
 
         $handlers = [
             'create_affiliate'     => 'handleCreateAffiliate',
+            'review_affiliate'     => 'handleReviewAffiliate',
             'record_manual_payout' => 'handleRecordPayout',
             'create_commission'    => 'handleCreateCommission',
             'update_commission'    => 'handleUpdateCommission',
@@ -540,6 +543,21 @@ class Menu
         }
 
         self::redirect('affiliates', $ok ? ['id' => $id] : ['action' => 'create']);
+    }
+
+    private static function handleReviewAffiliate()
+    {
+        Helper::checkNonce('wpaff_affiliate_review');
+
+        $id = (int)self::post('affiliate_id', 0);
+
+        [$ok, $msg] = self::post('decision') === 'approve'
+            ? Affiliates::approve($id, (int)self::post('program_id', 0))
+            : Affiliates::reject($id);
+
+        Helper::notice($msg, $ok ? 'success' : 'error');
+
+        self::redirect('affiliates', ['id' => $id]);
     }
 
     private static function handleRecordPayout()
@@ -651,6 +669,8 @@ class Menu
         Program::query()->update([
             'title'       => $title,
             'description' => $description,
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce comprobado arriba
+            'auto_approve' => empty($_POST['auto_approve']) ? 0 : 1,
             'updated_at'  => Functions::currentUTCTime(),
         ], ['id' => $programId]);
 

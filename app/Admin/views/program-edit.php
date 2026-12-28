@@ -39,6 +39,17 @@ use WPAffiliate\App\Front\Rewards;
                     );
                     ?>
                 </p>
+                <p class="description"><?php esc_html_e('También va en el email de afiliado aprobado, para explicarle qué ofrece su código.', 'wp-affiliate'); ?></p>
+            </td>
+        </tr>
+        <tr>
+            <th scope="row"><?php esc_html_e('Nuevos registros', 'wp-affiliate'); ?></th>
+            <td>
+                <label>
+                    <input type="checkbox" name="auto_approve" value="1" <?php checked(!empty($program->auto_approve)); ?>>
+                    <?php esc_html_e('Aprobar automáticamente', 'wp-affiliate'); ?>
+                </label>
+                <p class="description"><?php esc_html_e('Si no, cada registro queda pendiente hasta que lo apruebes en su ficha de Afiliados.', 'wp-affiliate'); ?></p>
             </td>
         </tr>
     </table>
